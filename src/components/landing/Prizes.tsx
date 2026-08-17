@@ -10,7 +10,7 @@ const PRICING_PLANS = [
     name: "Starter",
     audience: "Single product",
     price: "Custom",
-    color: "#ffd731",
+    color: "var(--brutal-paper-deep)",
     icon: Target,
     description: "For teams that want autonomous pentesting on one focused attack surface.",
     features: [
@@ -26,7 +26,7 @@ const PRICING_PLANS = [
     name: "Growth",
     audience: "Continuous security",
     price: "Custom",
-    color: "#4da2ff",
+    color: "var(--brutal-lime)",
     icon: Radar,
     description: "For teams running recurring tests across multiple apps, APIs, and releases.",
     features: [
@@ -43,7 +43,7 @@ const PRICING_PLANS = [
     name: "Enterprise",
     audience: "Scale + compliance",
     price: "Custom",
-    color: "#55db9c",
+    color: "var(--brutal-paper-deep)",
     icon: ShieldCheck,
     description: "For organizations with complex scopes, compliance needs, and custom workflows.",
     features: [

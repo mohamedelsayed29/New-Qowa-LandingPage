@@ -1,8 +1,9 @@
 import { motion } from "framer-motion";
-import type { CSSProperties, MouseEvent } from "react";
+import type { CSSProperties } from "react";
 import { CircleCheck, Globe, Swords, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { useBookDemo } from "./bookDemoStore";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -22,7 +23,7 @@ const PILLARS: Pillar[] = [
     title: "Comprehensive App Coverage",
     text: "Tests APIs, web apps, networks, GitHub/GitLab code, and CI/CD pipelines. Cover your full attack surface easily with confidence.",
     icon: Globe,
-    color: "#4da2ff",
+    color: "var(--brutal-paper)",
   },
   {
     number: "02",
@@ -30,7 +31,7 @@ const PILLARS: Pillar[] = [
     title: "Real-World Attacks",
     text: "Launches actual exploits to validate findings like elite penetration testers. 100+ attack types, not simulations.",
     icon: Swords,
-    color: "#ff7a00",
+    color: "var(--brutal-paper)",
   },
   {
     number: "03",
@@ -38,7 +39,7 @@ const PILLARS: Pillar[] = [
     title: "Validated Findings Only",
     text: "Every finding includes PoC exploit evidence. Zero false positives. You only see what's real and confirmed exploitable.",
     icon: CircleCheck,
-    color: "#55db9c",
+    color: "var(--brutal-paper)",
   },
   {
     number: "04",
@@ -46,7 +47,7 @@ const PILLARS: Pillar[] = [
     title: "Production-Ready Fix Code",
     text: "Delivers detailed reports with validated findings and generates production-ready code fixes automatically.",
     icon: Wrench,
-    color: "#e9ccff",
+    color: "var(--brutal-paper)",
   },
 ];
 
@@ -63,14 +64,7 @@ function PillarLabel({ children }: { children: string }) {
 
 export function BuiltForSecurity() {
   const prefersReduced = usePrefersReducedMotion();
-
-  const scrollToDemo = (event: MouseEvent<HTMLAnchorElement>) => {
-    const target = document.getElementById("book-demo");
-    if (!target) return;
-
-    event.preventDefault();
-    target.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
-  };
+  const bookDemo = useBookDemo();
 
   const reveal = (delay: number) =>
     prefersReduced
@@ -127,14 +121,14 @@ export function BuiltForSecurity() {
         </div>
 
         <motion.div {...reveal(0.4)} className="sui-built-actions">
-          <a href="#book-demo" className="sui-built-cta" onClick={scrollToDemo}>
+          <button type="button" className="sui-built-cta" onClick={bookDemo.open}>
             <span>Start Testing</span>
             <span className="sui-built-cta__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25">
                 <path d="M4 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </span>
-          </a>
+          </button>
         </motion.div>
       </div>
     </section>

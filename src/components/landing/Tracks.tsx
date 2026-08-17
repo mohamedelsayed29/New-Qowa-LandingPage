@@ -1,19 +1,10 @@
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import type { CSSProperties } from "react";
-import { useRef } from "react";
 import { Cloud, FileCode, Globe, Network, Smartphone } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-
-/**
- * Scroll-linked column drift, measured on overflow.sui.io: the card grid runs a
- * scrubbed tween per column (`yPercent: -20` and `-40`, `ease: none`, from
- * `top bottom` to `bottom top`), which is what staggers the cards vertically as
- * you scroll.
- */
-const COLUMN_DRIFT = [-20, -40];
 
 const SERVICES = [
   {
@@ -21,7 +12,7 @@ const SERVICES = [
     title: "Mobile Security Testing",
     text: "Android & iOS application security assessments covering runtime, storage, and API attack surfaces.",
     icon: Smartphone,
-    color: "#ffd731",
+    color: "var(--brutal-track-yellow)",
     variant: "yellow",
   },
   {
@@ -29,7 +20,7 @@ const SERVICES = [
     title: "Infrastructure Pentesting",
     text: "Internal & external network security validation across hosts, services, and segmentation boundaries.",
     icon: Network,
-    color: "#55db9c",
+    color: "var(--brutal-track-green)",
     variant: "green",
   },
   {
@@ -37,7 +28,7 @@ const SERVICES = [
     title: "Cloud Security",
     text: "AWS, Azure, and GCP cloud configuration and attack surface review across identity, data, and workloads.",
     icon: Cloud,
-    color: "#00bfff",
+    color: "var(--brutal-track-blue)",
     variant: "blue",
   },
   {
@@ -45,7 +36,7 @@ const SERVICES = [
     title: "Web Application Security",
     text: "Modern web app vulnerability assessments — SPAs, APIs, and authentication flows, mapped to real exploit paths.",
     icon: Globe,
-    color: "#7a69fa",
+    color: "var(--brutal-track-purple)",
     variant: "purple",
   },
   {
@@ -53,7 +44,7 @@ const SERVICES = [
     title: "Secure Code Review",
     text: "Manual and AI-assisted source code security review across full application stacks, from dependencies to business logic.",
     icon: FileCode,
-    color: "#ff7a00",
+    color: "var(--brutal-track-orange)",
     variant: "orange",
   },
 ] as const;
@@ -69,17 +60,17 @@ type Service = {
 
 function ServiceCard({ service, index }: { service: Service; index: number }) {
   const prefersReduced = usePrefersReducedMotion();
-  const ref = useRef<HTMLDivElement>(null);
   const Icon = service.icon;
 
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    // "top bottom" -> "bottom top", the span the reference scrubs over.
-    offset: ["start end", "end start"],
-  });
-  const drift = COLUMN_DRIFT[index % COLUMN_DRIFT.length];
-  const yPercent = useTransform(scrollYProgress, [0, 1], [0, drift]);
-
+  /*
+   * Staggered entrance, fired once as the row enters view. framer-motion's
+   * whileInView is an IntersectionObserver underneath, so this is the observer
+   * the brief asks for rather than a scroll listener.
+   *
+   * The 90ms step sits in the middle of the 80-100ms the design calls for: the
+   * last of five cards lands ~360ms after the first, which reads as a sweep
+   * rather than as five separate arrivals.
+   */
   const entrance = prefersReduced
     ? {}
     : {
@@ -91,15 +82,9 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
 
   return (
     <motion.div
-      ref={ref}
       {...entrance}
       className={`sui-track-card sui-track-card--${service.variant}`}
-      style={
-        {
-          "--track-color": service.color,
-          ...(prefersReduced ? {} : { translateY: yPercent }),
-        } as CSSProperties
-      }
+      style={{ "--track-color": service.color } as CSSProperties}
     >
       <span className="sui-track-card__flag">{service.label}</span>
 

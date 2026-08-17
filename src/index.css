@@ -30,41 +30,123 @@
 }
 
 @layer base {
+  /*
+   * ==========================================================================
+   * BRUTALIST PALETTE — the single source of truth for every colour on site.
+   * ==========================================================================
+   *
+   * Three colours carry the whole design, plus a neutral grey ramp:
+   *
+   *   ink    near-black   body copy, dark grounds, every structural border
+   *   paper  warm cream   the default page ground, in place of pure white
+   *   lime   neon accent  used sparingly, see the budget below
+   *
+   * Accent budget. Lime is loud by design and stops working the moment it is
+   * everywhere, so it is spent only on: the primary CTA of a section, the
+   * featured pricing plan, the active step in How it works, and exactly one
+   * highlight in the hero art. Everything else resolves to ink, paper or grey.
+   *
+   * One hard constraint: lime on paper is a 1.06:1 contrast ratio, i.e.
+   * invisible. Lime may be a *fill* behind ink text, or a foreground on ink,
+   * but must never be used as text or a hairline on the paper ground.
+   *
+   * Nothing downstream of this block should introduce a raw hex value — the
+   * section stylesheets and the component data files all resolve back here.
+   */
   :root {
-    /* Qowa — dark-first monochrome base (mirrors the Qowa app tokens) */
-    --background: 240 6% 4%;
-    --foreground: 0 0% 96%;
+    --brutal-ink: #0a0a0a;
+    --brutal-ink-rgb: 10 10 10;
 
-    --card: 240 5% 7%;
-    --card-foreground: 0 0% 96%;
+    --brutal-paper: #f5f3ed;
+    --brutal-paper-rgb: 245 243 237;
+    /* One step deeper, for panels that must separate from the page ground. */
+    --brutal-paper-deep: #efede6;
 
-    --primary: 0 0% 100%;
-    --primary-foreground: 240 6% 4%;
+    --brutal-lime: #d4ff3d;
+    --brutal-lime-rgb: 212 255 61;
 
-    --secondary: 240 5% 11%;
-    --secondary-foreground: 0 0% 96%;
+    /* Neutral ramp. Warm-tinted so it sits with the paper rather than on it. */
+    --brutal-gray-800: #2e2e2b;
+    --brutal-gray-600: #5c5c56; /* secondary copy on paper — 6.6:1 */
+    --brutal-gray-400: #96958c; /* decorative and borders only, never text */
+    --brutal-gray-200: #d8d5cc; /* hairlines and grid fields on paper */
 
-    --muted: 240 5% 10%;
-    --muted-foreground: 240 4% 58%;
+    /* Hairlines drawn on the ink ground. */
+    --brutal-line-dark: #333330;
+    --brutal-line-dark-rgb: 51 51 48;
 
-    --accent: 240 5% 16%;
-    --accent-foreground: 0 0% 96%;
+    /*
+     * Service-card hues — a deliberate exception to the one-accent rule above.
+     *
+     * The five "What We Test" cards are a set that has to be told apart at a
+     * glance, and a shared neutral made them read as one undifferentiated
+     * block. They are confined to that card's artwork band; nothing else on the
+     * page uses them, so lime keeps its meaning everywhere it still appears.
+     *
+     * Each band carries ink glyphs, and all five clear 4.5:1 against #0a0a0a.
+     */
+    --brutal-track-yellow: #ffd731; /* 16.1:1 */
+    /* The site accent, reused here so the set matches the rest of the page
+     * rather than sitting a step below it in saturation. */
+    --brutal-track-green: var(--brutal-lime); /* 17.0:1 */
+    --brutal-track-blue: #00bfff; /*  8.9:1 */
+    --brutal-track-purple: #7a69fa; /*  4.7:1 */
+    --brutal-track-orange: #ff7a00; /*  7.2:1 */
 
-    --border: 240 5% 14%;
-    --input: 240 5% 14%;
-    --ring: 266 96% 80%;
+    /*
+     * Semantic aliases. The section stylesheets below were written against
+     * these names, so re-pointing them here is what moves the whole page at
+     * once. They used to be redeclared inside every section block; those
+     * copies are gone so this really is the only place a colour is decided.
+     */
+    --sui-navy: var(--brutal-ink);
+    --sui-light: var(--brutal-paper);
+    --sui-cream: var(--brutal-paper-deep);
+    --sui-grid-line: var(--brutal-gray-200);
+    --sui-muted-line: var(--brutal-line-dark);
+    --sui-line: rgb(var(--brutal-ink-rgb) / 0.2);
 
-    /* Brand violet, taken from the Qowa logo gradient (#C59BFD) */
-    --brand: 266 96% 80%;
-    --brand-soft: 266 100% 90%;
-    --brand-deep: 266 60% 46%;
+    /*
+     * Tailwind/shadcn token layer, same palette expressed in HSL channels
+     * because the config wraps each one in hsl(). Dark-first, matching the
+     * ink ground the utility-styled components sit on.
+     */
+    --background: 0 0% 4%; /* ink */
+    --foreground: 45 29% 95%; /* paper */
 
-    /* Severity scale, matching the Qowa product */
-    --severity-critical: 0 84% 60%;
-    --severity-high: 22 92% 58%;
-    --severity-medium: 41 96% 55%;
-    --severity-low: 199 89% 55%;
-    --severity-info: 240 4% 58%;
+    --card: 60 3% 11%;
+    --card-foreground: 45 29% 95%;
+
+    --primary: 73 100% 62%; /* lime */
+    --primary-foreground: 0 0% 4%;
+
+    --secondary: 60 3% 14%;
+    --secondary-foreground: 45 29% 95%;
+
+    --muted: 60 3% 12%;
+    --muted-foreground: 45 5% 68%;
+
+    --accent: 73 100% 62%;
+    --accent-foreground: 0 0% 4%;
+
+    --border: 60 3% 20%;
+    --input: 60 3% 20%;
+    /* Ink, not lime: the focus ring has to read on the paper ground too. */
+    --ring: 0 0% 4%;
+
+    --brand: 73 100% 62%;
+    --brand-soft: 73 100% 78%;
+    --brand-deep: 73 60% 34%;
+
+    /*
+     * Severity scale. Brutalist palette only, so severity is carried by
+     * value rather than hue — lime for the loudest, then the grey ramp.
+     */
+    --severity-critical: 73 100% 62%;
+    --severity-high: 45 6% 60%;
+    --severity-medium: 45 6% 48%;
+    --severity-low: 45 5% 36%;
+    --severity-info: 45 4% 28%;
 
     --radius: 0.75rem;
   }
@@ -75,9 +157,33 @@
 
   html {
     scroll-behavior: smooth;
-    /* Offset for the fixed navbar when jumping to an anchor */
-    scroll-padding-top: 6rem;
+    /*
+     * No scroll-padding any more: every panel reserves its own clearance for
+     * the two fixed bars (see the panel block in the components layer), so an
+     * anchor jump wants the section's real top edge. A non-zero value here
+     * would also fight scroll-snap and land every jump a bar short.
+     */
+    scroll-padding: 0;
     -webkit-text-size-adjust: 100%;
+  }
+
+  /*
+   * Snap between panels — but only where a panel actually fits.
+   *
+   * Both bounds matter, and the width one is the less obvious of the two:
+   * under 1180px the section grids re-stack (pricing goes three columns to
+   * one, how-it-works three to two to one), which makes those panels several
+   * screens tall no matter how far the type scale is compressed. Mandatory
+   * snapping there would strand the overflow off-screen with no way to reach
+   * it. Under 700px tall the same is true for the opposite reason.
+   *
+   * Outside this range the panels keep their centred layout and simply scroll
+   * normally, which is the intended fallback rather than a degraded one.
+   */
+  @media (min-width: 1181px) and (min-height: 700px) {
+    html {
+      scroll-snap-type: y mandatory;
+    }
   }
 
   body {
@@ -99,6 +205,8 @@
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
+      /* Snapping hijacks the scroll; that is exactly what this preference opts out of. */
+      scroll-snap-type: none;
     }
 
     *,
@@ -133,15 +241,6 @@
   }
 
   .sui-page {
-    --sui-light: #f7f7f7;
-    --sui-navy: #000f1d;
-    --sui-blue: #4da2ff;
-    --sui-code-blue: #00bfff;
-    --sui-cream: #f2eee4;
-    --sui-yellow: #ffd731;
-    --sui-green: #55db9c;
-    --sui-purple: #7a69fa;
-    --sui-pink: #e9ccff;
     background: var(--sui-light);
     color: var(--sui-navy);
     min-height: 100dvh;
@@ -233,12 +332,12 @@
   }
 
   .sui-topbar__signin:hover {
-    background: var(--sui-blue);
+    background: var(--brutal-lime);
     color: var(--sui-navy);
   }
 
   .sui-topbar--dark .sui-topbar__brand {
-    border-color: #30404d;
+    border-color: var(--brutal-line-dark);
     background: var(--sui-navy);
     color: var(--sui-light);
   }
@@ -250,8 +349,8 @@
   }
 
   .sui-topbar--dark .sui-topbar__signin:hover {
-    background: var(--sui-blue);
-    border-color: var(--sui-blue);
+    background: var(--brutal-lime);
+    border-color: var(--brutal-lime);
   }
 
   .sui-hero {
@@ -334,7 +433,7 @@
   .sui-hero__pitch p {
     max-width: 37rem;
     margin: 0;
-    color: rgb(0 15 29 / 0.78);
+    color: rgb(var(--brutal-ink-rgb) / 0.78);
     font-size: clamp(1rem, 1.06vw, 1.32rem);
     font-weight: 500;
     letter-spacing: -0.035em;
@@ -387,7 +486,7 @@
     text-decoration: none;
     overflow: hidden;
     border: 2px solid var(--sui-navy);
-    box-shadow: 0 0.35rem 0 #000;
+    box-shadow: 0 0.35rem 0 var(--brutal-ink);
     transition:
       background-color 0.24s ease,
       color 0.24s ease,
@@ -412,7 +511,7 @@
     display: grid;
     place-items: center;
     border-left: 2px solid var(--sui-navy);
-    background: var(--sui-blue);
+    background: var(--brutal-lime);
     color: var(--sui-navy);
     transition:
       background-color 0.24s ease,
@@ -423,11 +522,12 @@
     background: var(--sui-light);
     color: var(--sui-navy);
     transform: translateY(0.18rem);
-    box-shadow: 0 0.18rem 0 #000;
+    box-shadow: 0 0.18rem 0 var(--brutal-ink);
   }
 
   .sui-button:hover .sui-button__icon {
-    background: var(--sui-yellow);
+    background: var(--brutal-ink);
+    color: var(--brutal-paper);
   }
 
   .sui-button:hover > span:first-child {
@@ -446,7 +546,7 @@
 
   .sui-hero__signin {
     margin: 0;
-    color: rgb(0 15 29 / 0.68);
+    color: rgb(var(--brutal-ink-rgb) / 0.68);
     font-size: clamp(0.95rem, 1vw, 1.1rem);
     font-weight: 500;
     letter-spacing: -0.025em;
@@ -462,7 +562,7 @@
   }
 
   .sui-hero__signin a:hover {
-    color: var(--sui-blue);
+    color: var(--brutal-gray-600);
   }
 
   .sui-hero__art {
@@ -488,10 +588,10 @@
   .sui-grid-bg {
     position: absolute;
     inset: 0 -8vw 0 0;
-    border-top: 2px solid var(--sui-blue);
+    border-top: 2px solid var(--brutal-gray-200);
     background-image:
-      linear-gradient(to right, var(--sui-blue) 2px, transparent 2px),
-      linear-gradient(to bottom, var(--sui-blue) 2px, transparent 2px);
+      linear-gradient(to right, var(--brutal-gray-200) 2px, transparent 2px),
+      linear-gradient(to bottom, var(--brutal-gray-200) 2px, transparent 2px);
     background-size: clamp(4.9rem, 4.2vw, 7.1rem) clamp(4.9rem, 4.2vw, 7.1rem);
     background-position: 0 0;
     opacity: 0.95;
@@ -509,16 +609,15 @@
     --mouse-y: 0px;
     --board-offset-x: 0px;
     /*
-     * Crop, guarded so the top tile always clears the fixed top bar.
+     * Crop, guarded so the topmost tile always clears the fixed top bar.
      *
-     * The reference uses a flat `top: -98px`. A plain em value scales with the
-     * stage, so on a wider window the lift grows past the bar's fixed 4.75rem
-     * and clips the first O; a plain -98px does the reverse and clips on narrow
-     * ones. The first O sits at 12.5em down the stage, so the second term keeps
-     * its top edge one bar-height plus a little below the viewport top, and
-     * max() takes whichever is the gentler lift.
+     * A plain em value scales with the stage, so on a wider window the lift
+     * grows past the bar's fixed 4.75rem and clips the top tile; a plain -98px
+     * does the reverse and clips on narrow ones. The highest tile sits 3.4375em
+     * down the stage, so the second term keeps its top edge one bar-height plus
+     * a little below the viewport top, and max() takes the gentler lift.
      */
-    --board-offset-y: max(-98px, calc(5.75rem - 12.5em));
+    --board-offset-y: max(-98px, calc(5.5rem - 3.4375em));
     /*
      * Width-driven, exactly like the reference: the stage spans the column's
      * full width (648px there) and its 880px height simply overflows and is
@@ -528,7 +627,9 @@
     --stage-width: 100cqw;
     position: relative;
     width: var(--stage-width);
-    aspect-ratio: 648 / 880;
+    /* Hugs the tile cluster (which ends at 640 design px plus its shadow),
+     * so the stage reserves no dead height below the composition. */
+    aspect-ratio: 648 / 680;
     font-size: calc(var(--stage-width) / 40.5);
     /*
      * Translate only. The rotateX/rotateY tilt under perspective(1200px) swung
@@ -543,116 +644,99 @@
   }
 
   /*
-   * One tile = one 200x200 design-px box (12.5em). The tilt is baked into the
-   * SVG geometry, so the box itself is never rotated — which is exactly why the
-   * tiles keep their spacing instead of their rotated corners cutting into each
-   * other the way a CSS `rotate` on a square box does.
+   * Hero tiles.
+   *
+   * Every tile is placed in artboard `em`, where 1em = 16 design px, so the six
+   * scale as one composition and the gaps between them can never collapse into
+   * a different overlap at another viewport width.
+   *
+   * The motion is split across four independent channels so none of them can
+   * cancel another out:
+   *   transform -> pointer parallax, eased per frame in Hero.tsx (no transition)
+   *   translate -> the idle float keyframes
+   *   rotate    -> the resting tilt, which the float never writes to
+   *   scale     -> hover, the only channel that wants a CSS transition
+   * Folding the tilt into `transform` next to the parallax is exactly what would
+   * make the float flatten it; on its own property it simply holds.
    */
-  .sui-key {
-    --key-x: 0em;
-    --key-y: 0em;
-    --float-distance: 0.7em;
-    --float-tilt: 1deg;
-    --float-duration: 6s;
+  .sui-tile {
+    --tile-x: 0em;
+    --tile-y: 0em;
+    --tile-size: 12em;
+    --tile-rotate: 0deg;
+    --float-distance: 0.5em;
+    --float-duration: 4.5s;
     --float-delay: 0s;
     --parallax-x: 0px;
     --parallax-y: 0px;
-    --enter-delay: 0.16s;
-    z-index: 2;
-    width: 12.5em;
-    aspect-ratio: 1;
+    --enter-delay: 0.18s;
+    display: grid;
+    place-items: center;
+    width: var(--tile-size);
+    height: var(--tile-size);
     position: absolute;
-    left: var(--key-x);
-    top: var(--key-y);
+    left: var(--tile-x);
+    top: var(--tile-y);
+    border: 3px solid var(--brutal-ink);
+    border-radius: 1em;
+    background: var(--brutal-paper);
+    color: var(--brutal-ink);
+    /* Hard offset, no blur — the shadow is what gives the tile its slab depth. */
+    box-shadow: 0 8px 0 var(--brutal-ink);
     cursor: pointer;
     opacity: 0;
-    /*
-     * Three independent channels so nothing fights:
-     *   transform -> pointer parallax, eased per-frame in JS (no transition)
-     *   translate + rotate -> the idle float keyframes
-     *   scale -> hover, which is the only part that wants a CSS transition
-     */
     transform: translate3d(var(--parallax-x), var(--parallax-y), 0);
     translate: 0 0;
-    rotate: 0deg;
+    rotate: var(--tile-rotate);
     scale: 1;
-    /*
-     * Scaling about a point low on the tile makes it sink toward its own black
-     * base instead of just shrinking in place — the tile reads as travelling
-     * down into the board, which is the keypress. Release carries a little
-     * overshoot, like a key springing back.
-     */
-    transform-origin: 50% 88%;
     transition:
       scale 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
-      filter 0.26s ease;
+      box-shadow 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
     animation:
-      sui-object-in 0.72s cubic-bezier(0.16, 1, 0.3, 1) var(--enter-delay) forwards,
-      sui-key-float var(--float-duration) ease-in-out var(--float-delay) infinite;
-    will-change: transform, translate, rotate;
+      sui-object-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--enter-delay) forwards,
+      sui-tile-float var(--float-duration) ease-in-out var(--float-delay) infinite;
+    will-change: transform, translate, scale;
   }
 
-  /* The first O tucks under the code card, matching the reference stacking. */
-  .sui-key:first-of-type {
-    z-index: 1;
+  /* The one accent tile. Ink glyph on lime keeps it at 17:1. */
+  .sui-tile--accent {
+    background: var(--brutal-lime);
   }
 
-  .sui-key__svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none;
+  .sui-tile__icon {
+    width: 46%;
+    height: 46%;
+    display: block;
   }
 
   /*
-   * Gradient sheet for the extruded right-hand edge. It sits behind the SVG and
-   * shows through the open part of the edge, exactly like the reference.
+   * Hover pauses the float but not the entrance: animation-play-state is a
+   * list, and it lines up with the animation list above, so `running, paused`
+   * leaves sui-object-in alone. Pausing both would freeze a tile part-way
+   * through its fade if the pointer arrived during the first second.
    */
-  .sui-key__gradient {
-    z-index: -1;
-    width: 40%;
-    height: 74%;
-    top: 24%;
-    left: 59%;
-    position: absolute;
-    pointer-events: none;
-    user-select: none;
-  }
-
-  /* Press: fast down, so it feels like the key bottoms out under the cursor. */
-  .sui-key:hover,
-  .sui-key:focus-visible {
-    z-index: 12;
-    scale: 0.93;
-    animation-play-state: paused;
-    filter: saturate(1.06) contrast(1.03) brightness(0.99);
-    transition:
-      scale 0.11s cubic-bezier(0.3, 0, 0.2, 1),
-      filter 0.11s ease-out;
-  }
-
-  /* Click drives it all the way to the bottom of its travel. */
-  .sui-key:active {
-    scale: 0.89;
-    transition-duration: 0.06s;
+  .sui-tile:hover,
+  .sui-tile:focus-visible {
+    z-index: 10;
+    scale: 1.05;
+    box-shadow: 0 12px 0 var(--brutal-ink);
+    animation-play-state: running, paused;
   }
 
   /*
-   * Continuous drift. Each tile gets its own duration and a negative delay from
-   * HERO_KEYS, so they start mid-cycle and never bob in unison.
+   * Float. Writes only to `translate`, which is why the resting tilt on
+   * `rotate` survives the whole cycle. Each tile carries its own duration and a
+   * negative delay from HERO_TILES, so they start mid-cycle and never bob in
+   * unison.
    */
-  @keyframes sui-key-float {
+  @keyframes sui-tile-float {
     0%,
     100% {
       translate: 0 0;
-      rotate: 0deg;
     }
 
     50% {
       translate: 0 calc(var(--float-distance) * -1);
-      rotate: var(--float-tilt);
     }
   }
 
@@ -663,316 +747,6 @@
 
     to {
       opacity: 1;
-    }
-  }
-
-  @keyframes sui-deco-float {
-    0%,
-    100% {
-      translate: 0 0;
-    }
-
-    50% {
-      translate: var(--deco-float-x, 0) var(--deco-float-y, -0.55em);
-    }
-  }
-
-
-  .sui-code-card,
-  .sui-phone,
-  .sui-speech,
-  .sui-pointer,
-  .sui-pencil,
-  .sui-stars {
-    position: absolute;
-    border: 0.22em solid #000;
-    background: var(--sui-cream);
-  }
-
-  .sui-code-card {
-    --parallax-x: 0px;
-    --parallax-y: 0px;
-    --deco-float-y: -0.42em;
-    z-index: 3;
-    width: 23em;
-    height: 12em;
-    top: 1em;
-    left: 8.5em;
-    border-radius: 2em;
-    transform: translate3d(var(--parallax-x), var(--parallax-y), 0) rotate(20deg) skewX(-8deg);
-    box-shadow: 1.1em 2.1em 0 #000;
-    transform-origin: 55% 70%;
-    opacity: 0;
-    animation:
-      sui-object-in 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.22s forwards,
-      sui-deco-float 7.6s ease-in-out -1.2s infinite;
-    transition:
-      transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
-      box-shadow 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .sui-code-card:hover {
-    transform: translate3d(var(--parallax-x), var(--parallax-y), 0) translateY(0.7em) rotate(20deg) skewX(-8deg);
-    box-shadow: 0.55em 1.05em 0 #000;
-  }
-
-  .sui-code-card::after {
-    content: "";
-    position: absolute;
-    inset: auto -1.1em 0 auto;
-    width: 4em;
-    height: 82%;
-    transform: translateY(1.2em) skewY(20deg);
-    border: 0.18em solid #000;
-    background: linear-gradient(150deg, #70cf42, #0094ff 75%);
-  }
-
-  .sui-code-card span {
-    position: absolute;
-    width: 6em;
-    height: 0.85em;
-    border-radius: 999px;
-    background: #000;
-    transform: rotate(-12deg);
-  }
-
-  .sui-code-card span:first-child {
-    top: 4.4em;
-    left: 5.6em;
-  }
-
-  .sui-code-card span:last-child {
-    top: 6.2em;
-    left: 11.2em;
-  }
-
-  .sui-phone {
-    --parallax-x: 0px;
-    --parallax-y: 0px;
-    --deco-float-y: -0.28em;
-    z-index: 2;
-    width: 11em;
-    height: 17em;
-    top: 3em;
-    left: 27.5em;
-    border-radius: 3em;
-    transform: translate3d(var(--parallax-x), var(--parallax-y), 0) rotate(24deg);
-    box-shadow: 0.9em 1.8em 0 #000;
-    opacity: 0;
-    animation:
-      sui-object-in 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards,
-      sui-deco-float 8.8s ease-in-out -3s infinite;
-    transition:
-      transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
-      box-shadow 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .sui-phone:hover {
-    transform: translate3d(var(--parallax-x), var(--parallax-y), 0) translateY(0.58em) rotate(24deg);
-    box-shadow: 0.45em 0.9em 0 #000;
-  }
-
-  .sui-phone::before {
-    content: "";
-    position: absolute;
-    width: 5em;
-    height: 1.1em;
-    top: 2.3em;
-    left: 3em;
-    border-radius: 999px;
-    background: #000;
-  }
-
-  .sui-speech {
-    --parallax-x: 0px;
-    --parallax-y: 0px;
-    --deco-float-y: -0.45em;
-    z-index: 2;
-    width: 16em;
-    height: 8.2em;
-    top: 42em;
-    left: -1em;
-    border-radius: 3em;
-    transform: translate3d(var(--parallax-x), var(--parallax-y), 0) rotate(15deg);
-    box-shadow: 0.65em 1.55em 0 #000;
-    opacity: 0;
-    animation:
-      sui-object-in 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.42s forwards,
-      sui-deco-float 9.4s ease-in-out -2.2s infinite;
-    transition:
-      transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
-      box-shadow 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .sui-speech:hover {
-    transform: translate3d(var(--parallax-x), var(--parallax-y), 0) translateY(0.6em) rotate(15deg);
-    box-shadow: 0.32em 0.82em 0 #000;
-  }
-
-  .sui-speech::after {
-    content: "";
-    position: absolute;
-    bottom: -1.35em;
-    left: 2.8em;
-    width: 4.2em;
-    height: 2.4em;
-    border: 0.22em solid #000;
-    border-top: 0;
-    border-radius: 0 0 2em 2em;
-    background: linear-gradient(135deg, #ad00ff, #ff6ada);
-  }
-
-  .sui-speech span {
-    position: absolute;
-    top: 3em;
-    width: 2.1em;
-    height: 2.1em;
-    border: 0.22em solid #000;
-    border-radius: 50%;
-  }
-
-  .sui-speech span:nth-child(1) {
-    left: 3.3em;
-  }
-
-  .sui-speech span:nth-child(2) {
-    left: 6.5em;
-  }
-
-  .sui-speech span:nth-child(3) {
-    left: 9.8em;
-  }
-
-  .sui-pointer {
-    --parallax-x: 0px;
-    --parallax-y: 0px;
-    z-index: 9;
-    /*
-     * Sits inside the V tile. The V box spans 80-280 x 320-520 design px
-     * (5-17.5em / 20-32.5em), so at 5.5 x 6.6em this placement keeps every edge
-     * within it — it used to reach x=296 and lap over the E tile's box, which
-     * starts at 256 (16em).
-     */
-    width: 5.5em;
-    height: 6.6em;
-    top: 21.5em;
-    left: 9.5em;
-    clip-path: polygon(6% 0, 100% 76%, 63% 78%, 79% 100%, 51% 100%, 36% 77%, 5% 100%);
-    background: var(--sui-cream);
-    transform: translate3d(var(--parallax-x), var(--parallax-y), 0) rotate(-8deg);
-    box-shadow: none;
-    transform-origin: 20% 16%;
-    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    opacity: 0;
-    animation:
-      sui-object-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.58s forwards,
-      sui-pointer-idle 3s ease-in-out infinite;
-  }
-
-  .sui-hero__art:hover .sui-pointer {
-    animation: sui-pointer-press 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
-  }
-
-  .sui-pencil {
-    --parallax-x: 0px;
-    --parallax-y: 0px;
-    --deco-float-x: 0.2em;
-    --deco-float-y: -0.22em;
-    z-index: 1;
-    width: 24em;
-    height: 4.4em;
-    top: 46em;
-    left: 20em;
-    border-radius: 0.4em;
-    transform: translate3d(var(--parallax-x), var(--parallax-y), 0) rotate(18deg);
-    box-shadow: 0.45em 1em 0 #000;
-    opacity: 0;
-    animation:
-      sui-object-in 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards,
-      sui-deco-float 10.5s ease-in-out -4.4s infinite;
-  }
-
-  .sui-pencil::after {
-    content: "";
-    position: absolute;
-    right: -4.3em;
-    top: -0.25em;
-    border-top: 2.45em solid transparent;
-    border-bottom: 2.45em solid transparent;
-    border-left: 4.7em solid #ff6fb4;
-  }
-
-  .sui-stars {
-    --parallax-x: 0px;
-    --parallax-y: 0px;
-    --deco-float-y: -0.36em;
-    z-index: 2;
-    width: 16em;
-    height: 9em;
-    top: 4em;
-    left: -3.5em;
-    border: 0;
-    background: transparent;
-    opacity: 0;
-    transform: translate3d(var(--parallax-x), var(--parallax-y), 0);
-    animation:
-      sui-object-in 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards,
-      sui-deco-float 8s ease-in-out -1.8s infinite;
-  }
-
-  .sui-stars::before,
-  .sui-stars::after {
-    content: "";
-    position: absolute;
-    background: var(--sui-cream);
-    border: 0.22em solid #000;
-    box-shadow: 0.55em 1.2em 0 #000;
-  }
-
-  .sui-stars::before {
-    width: 8.5em;
-    height: 4.4em;
-    left: 1.2em;
-    top: 3em;
-    border-radius: 55% 45% 50% 50%;
-    transform: rotate(-24deg);
-  }
-
-  .sui-stars::after {
-    width: 6em;
-    height: 3.2em;
-    right: 1em;
-    top: 1em;
-    border-radius: 55% 45% 50% 50%;
-    transform: rotate(16deg);
-  }
-
-  @keyframes sui-pointer-idle {
-    0%,
-    100% {
-      translate: 0 0;
-    }
-
-    50% {
-      translate: -0.25em -0.2em;
-    }
-  }
-
-  @keyframes sui-pointer-press {
-    0%,
-    100% {
-      translate: 0 0;
-      scale: 1;
-    }
-
-    42% {
-      translate: 1.05em 0.9em;
-      scale: 0.94;
-    }
-
-    64% {
-      translate: 0.7em 0.55em;
-      scale: 0.98;
     }
   }
 
@@ -989,13 +763,22 @@
     background: var(--sui-light);
   }
 
-  .sui-bottom-nav a {
+  .sui-bottom-nav :is(a, button) {
     flex: 1 1 0;
     min-width: 10.5rem;
     height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
+    /*
+     * The Book Demo cell is a <button> (there is no section left to link to),
+     * so the UA defaults it brings along have to be cleared: buttons do not
+     * inherit the page font and centre their text with their own rules.
+     */
+    appearance: none;
+    font-family: inherit;
+    text-align: center;
+    cursor: pointer;
     margin-right: -2px;
     border-right: 2px solid var(--sui-navy);
     border-bottom: 2px solid var(--sui-navy);
@@ -1016,27 +799,27 @@
     overflow: hidden;
   }
 
-  .sui-bottom-nav a > span:not(.sui-cookie, .sui-nav-active) {
+  .sui-bottom-nav :is(a, button) > span:not(.sui-cookie, .sui-nav-active) {
     z-index: 2;
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .sui-bottom-nav a::before {
+  .sui-bottom-nav :is(a, button)::before {
     content: "";
     z-index: 1;
     position: absolute;
     inset: 0;
-    background: var(--nav-accent, var(--sui-blue));
+    background: var(--nav-accent, var(--brutal-ink));
     transform: translateY(100%);
     transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .sui-bottom-nav a:hover::before,
-  .sui-bottom-nav a.is-active::before {
+  .sui-bottom-nav :is(a, button):hover::before,
+  .sui-bottom-nav :is(a, button).is-active::before {
     transform: translateY(0);
   }
 
-  .sui-bottom-nav a:hover > span:not(.sui-cookie, .sui-nav-active) {
+  .sui-bottom-nav :is(a, button):hover > span:not(.sui-cookie, .sui-nav-active) {
     transform: translateY(-0.12rem);
   }
 
@@ -1044,11 +827,12 @@
     z-index: 0;
     position: absolute;
     inset: 0;
-    background: var(--nav-accent, var(--sui-blue));
+    background: var(--nav-accent, var(--brutal-ink));
   }
 
-  .sui-bottom-nav a:nth-child(6):hover {
-    color: #6de6f8;
+  .sui-bottom-nav :is(a, button):hover,
+  .sui-bottom-nav :is(a, button).is-active {
+    color: var(--brutal-paper);
   }
 
   .sui-bottom-nav__cta {
@@ -1063,7 +847,7 @@
   }
 
   .sui-bottom-nav__cta::before {
-    background: var(--sui-blue) !important;
+    background: var(--brutal-lime) !important;
   }
 
   .sui-bottom-nav__cta:hover {
@@ -1125,7 +909,7 @@
     .sui-artboard {
       --board-offset-x: 0px;
       --board-offset-y: 0em;
-      --stage-width: min(92cqw, 100cqh * 648 / 880);
+      --stage-width: min(92cqw, 100cqh * 648 / 680);
     }
 
     .sui-topbar__signin {
@@ -1230,14 +1014,14 @@
     /* Phone: same stage, just smaller. Nothing reflows, nothing overlaps. */
     .sui-artboard {
       --board-offset-x: 0px;
-      --stage-width: min(96cqw, 100cqh * 648 / 880);
+      --stage-width: min(96cqw, 100cqh * 648 / 680);
     }
 
     .sui-bottom-nav {
       height: 4.25rem;
     }
 
-    .sui-bottom-nav a {
+    .sui-bottom-nav :is(a, button) {
       min-width: 10.5rem;
     }
 
@@ -1278,28 +1062,110 @@
    *   number tag  1 cell square, top-left
    *   text strip  15 cells - 16px wide, 2 cells - 3px tall, inset 1 cell
    */
+  /*
+   * ==========================================================================
+   * One section, one screen.
+   * ==========================================================================
+   *
+   * Every section below the hero is a full-viewport panel the bottom nav jumps
+   * between, so its content has to fit without a nested scroll.
+   *
+   * The budget is NOT 100dvh. Two fixed bars eat into it — the 4.75rem top bar
+   * and the 4.75rem bottom nav — so the real room for content is
+   * `100dvh - 9.5rem`. That is what the padding below reserves, which is why
+   * nothing can end up hidden behind either bar.
+   *
+   * dvh rather than vh: on mobile the URL bar collapses as you scroll and vh
+   * keeps reporting the tall value, which is precisely what makes a panel
+   * overflow by exactly the toolbar's height.
+   *
+   * The sections each keep their own horizontal padding; only the block axis
+   * is centralised here.
+   */
+  :root {
+    --sui-bar: 4.75rem;
+    /* Breathing room between a bar and the content that must clear it. */
+    --sui-panel-gap: clamp(0.75rem, 2.2vh, 2rem);
+    /* What a panel's content actually has to fit inside. */
+    --sui-panel-room: calc(100dvh - var(--sui-bar) * 2 - var(--sui-panel-gap) * 2);
+  }
+
+  .sui-why-section,
+  .sui-how-section,
+  .sui-built-section,
+  .sui-prizes-section,
+  .sui-events-section,
+  .sui-demo-section {
+    /*
+     * Cap the fluid type scale by the height available, not only the width.
+     *
+     * Everything inside a panel — headings, card heights, gaps, padding — is a
+     * multiple of --sui-type-base, so capping it here shrinks the whole panel
+     * together and keeps it fitting at any viewport height, rather than only
+     * the one it happened to be tuned on. The divisor is the tallest panel's
+     * height measured in base units, plus slack.
+     *
+     * Nothing --sui-panel-room depends on reads --sui-type-base, so there is
+     * no circular definition here.
+     */
+    --sui-type-base: min(
+      calc(clamp(992px, 100vw, 2560px) / var(--sui-type-ideal)),
+      calc(var(--sui-panel-room) / 44)
+    );
+    min-height: 100dvh;
+    display: grid;
+    align-content: center;
+    padding-block: calc(var(--sui-bar) + var(--sui-panel-gap));
+    scroll-snap-align: start;
+    /*
+     * Zero, deliberately. The panel already reserves the top bar in its own
+     * padding, so an extra scroll margin would stop the jump a bar short and
+     * leave the previous panel peeking in at the bottom.
+     */
+    scroll-margin-top: 0;
+  }
+
+  /* The hero is already a full-height layout; it only needs to be a snap stop. */
+  .sui-page {
+    scroll-snap-align: start;
+  }
+
+  /*
+   * "What We Test" is deliberately NOT a fixed-height panel.
+   *
+   * It keeps the bar clearance and the snap alignment of its neighbours, but
+   * takes whatever height its five cards need, at comfortable reading sizes,
+   * rather than being compressed to fill one screen.
+   *
+   * Keeping scroll-snap-align here is safe even though the section is taller
+   * than the viewport: per the scroll-snap spec, when a snap area is larger
+   * than the snapport every position that still covers the snapport is a valid
+   * snap position, so the section snaps as you arrive at its top and then
+   * scrolls freely. Dropping the alignment instead would be the trap — under
+   * `mandatory` an unaligned stretch has no valid resting position at all, and
+   * the scroller would push straight through the section.
+   */
+  .sui-tracks-section {
+    padding-block: calc(var(--sui-bar) + var(--sui-panel-gap) * 2);
+    scroll-snap-align: start;
+    scroll-margin-top: 0;
+  }
+
+  /*
+   * The footer is shorter than a screen, so it snaps by its bottom edge rather
+   * than its top — otherwise the last stop would show a footer floating in a
+   * screen of empty space.
+   */
+  .sui-footer {
+    scroll-snap-align: end;
+  }
+
   .sui-why-section {
-    --sui-light: #f7f7f7;
-    --sui-navy: #000f1d;
-    --sui-blue: #4da2ff;
     --cell: calc(var(--sui-type-base) * 1.6875);
-    /*
-     * Top padding clears the fixed 4.75rem top bar with room to spare, so the
-     * heading is never sliced when you land here from the nav anchor.
-     */
-    padding:
-      calc(var(--sui-type-base) * 9)
-      clamp(1.25rem, 20px, 2.5rem)
-      calc(var(--sui-type-base) * 6);
-    /*
-     * The top bar is fixed, so an anchor jump would otherwise park the section
-     * top under it and eat into that padding. This makes scrollIntoView stop
-     * one bar-height early, leaving the heading fully clear.
-     */
-    scroll-margin-top: 4.75rem;
+    padding-inline: clamp(1.25rem, 20px, 2.5rem);
     position: relative;
     overflow: clip;
-    border-top: 2px solid #30404d;
+    border-top: 2px solid var(--brutal-line-dark);
     background: var(--sui-navy);
     color: var(--sui-light);
     font-family: "TWK Everett", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -1315,8 +1181,8 @@
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(to right, rgb(92 115 132 / 0.16) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(92 115 132 / 0.16) 1px, transparent 1px);
+      linear-gradient(to right, rgb(var(--brutal-line-dark-rgb) / 0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--brutal-line-dark-rgb) / 0.16) 1px, transparent 1px);
     background-size: var(--cell) var(--cell);
     pointer-events: none;
   }
@@ -1348,7 +1214,7 @@
     max-width: calc(var(--sui-type-base) * 46);
     margin: calc(var(--sui-type-base) * 2) auto 0;
     text-align: center;
-    color: rgb(247 247 247 / 0.94);
+    color: rgb(var(--brutal-paper-rgb) / 0.94);
     font-size: calc(var(--sui-type-base) * 1.125);
     font-weight: 400;
     letter-spacing: -0.02em;
@@ -1374,15 +1240,15 @@
   }
 
   .sui-reason-card {
-    --reason-color: var(--sui-blue);
+    --reason-color: var(--brutal-paper);
     width: 100%;
     /* Five grid cells tall, so three lines of copy always fit. */
     height: calc(var(--cell) * 5 - 4px);
     position: relative;
-    border: 1px solid rgb(92 115 132 / 0.68);
+    border: 2px solid rgb(var(--brutal-paper-rgb) / 0.4);
     background-image:
-      linear-gradient(to right, rgb(92 115 132 / 0.34) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(92 115 132 / 0.34) 1px, transparent 1px);
+      linear-gradient(to right, rgb(var(--brutal-line-dark-rgb) / 0.34) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--brutal-line-dark-rgb) / 0.34) 1px, transparent 1px);
     background-color: var(--sui-navy);
     background-size: var(--cell) var(--cell);
   }
@@ -1451,7 +1317,7 @@
    *   grid           1fr 1fr, gap 32px (2em), margin-top 64px (4em)
    *   card           566 x 458  =  flag 26 + top 104 + visual 200 + content 128
    *   flag           h 26px, 12px (0.75em) type, background = track colour
-   *   card top       104px tall (4 x the 27px grid cell), #dfdfdf grid field
+   *   card top       104px tall (4 x the 27px grid cell), var(--brutal-gray-200) grid field
    *   title strip    512px (32em) wide, 51px tall, inset one cell
    *   icon           30 x 30 (1.875em)
    *   track name     30px (1.875em), line-height 1, weight 400
@@ -1463,14 +1329,8 @@
    * the whole card group keeps these proportions at any viewport width.
    */
   .sui-tracks-section {
-    --sui-light: #f7f7f7;
-    --sui-navy: #000f1d;
-    --sui-cream: #f2eee4;
-    --sui-grid-line: #bbbfc3;
     --cell: calc(var(--sui-type-base) * 1.6875);
-    padding: calc(var(--sui-type-base) * 10) clamp(1.25rem, 2.8vw, 2.5rem);
-    /* Clears the fixed top bar when linked to from elsewhere on the page. */
-    scroll-margin-top: 4.75rem;
+    padding-inline: clamp(1.25rem, 2.8vw, 2.5rem);
     position: relative;
     overflow: clip;
     border-top: 2px solid var(--sui-navy);
@@ -1513,28 +1373,63 @@
     will-change: transform, opacity;
   }
 
+  /*
+   * Sized for reading, not for fitting.
+   *
+   * Five columns only worked while the cards were compressed; at comfortable
+   * sizes a 200px column wraps every title to four lines.
+   *
+   * Three is pinned rather than left to auto-fit: with five cards, auto-fit
+   * landed on four columns at 1920 and left a single card alone on the second
+   * row. A fixed three gives a deliberate 3 + 2 at every desktop width. The
+   * section is free to run to two rows now, so that height costs nothing.
+   */
   .sui-tracks-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: center;
-    gap: calc(var(--sui-type-base) * 2);
-    margin-top: calc(var(--sui-type-base) * 4);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: calc(var(--sui-type-base) * 1.5);
+    margin-top: calc(var(--sui-type-base) * 2.5);
+  }
+
+  @media (max-width: 1100px) {
+    .sui-tracks-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 720px) {
+    .sui-tracks-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .sui-track-card {
-    --track-color: #ffd731;
+    --track-color: var(--brutal-paper-deep);
     display: flex;
     width: 100%;
     flex-direction: column;
     position: relative;
     color: inherit;
     text-decoration: none;
-    transition: filter 0.25s ease;
+    /*
+     * The lift rides on `translate`, not `transform`, on purpose: the entrance
+     * animation is a framer-motion inline `transform`, and an inline style beats
+     * a stylesheet rule — a transform-based hover would simply never apply once
+     * the card had animated in. `translate` is a separate property that motion
+     * does not write, so the two compose instead of fighting.
+     */
+    translate: 0 0;
+    box-shadow: 0 0 0 var(--brutal-ink);
+    transition:
+      translate 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   .sui-track-card:hover,
-  .sui-track-card:focus-visible {
-    filter: saturate(1.04);
+  .sui-track-card:focus-within {
+    translate: 0 -0.4rem;
+    box-shadow: 0 0.5rem 0 var(--brutal-ink);
   }
 
   .sui-track-card__flag {
@@ -1543,8 +1438,8 @@
     width: fit-content;
     height: calc(var(--sui-type-base) * 1.625);
     padding: 0 calc(var(--sui-type-base) * 0.47);
-    background: var(--track-color);
-    color: var(--sui-navy);
+    background: var(--brutal-ink);
+    color: var(--brutal-paper);
     font-family: "TWK Everett Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: calc(var(--sui-type-base) * 0.75);
     letter-spacing: -0.05em;
@@ -1557,7 +1452,7 @@
     background-image:
       linear-gradient(to right, var(--sui-grid-line) 1px, transparent 1px),
       linear-gradient(to bottom, var(--sui-grid-line) 1px, transparent 1px);
-    background-color: #dfdfdf;
+    background-color: var(--brutal-gray-200);
     background-size: var(--cell) var(--cell);
   }
 
@@ -1566,23 +1461,23 @@
     display: flex;
     align-items: center;
     width: calc(100% - var(--cell) * 2);
-    height: calc(var(--cell) * 2 - 3px);
+    min-height: calc(var(--cell) * 2 - 3px);
     position: absolute;
     top: var(--cell);
     left: var(--cell);
     background: var(--sui-light);
-    border: 1px solid var(--sui-grid-line);
+    border: 3px solid var(--brutal-ink);
   }
 
   .sui-track-card__icon {
     display: grid;
     place-items: center;
-    width: calc(var(--sui-type-base) * 1.875);
-    height: calc(var(--sui-type-base) * 1.875);
+    width: calc(var(--sui-type-base) * 1.75);
+    height: calc(var(--sui-type-base) * 1.75);
     flex: none;
     margin-left: calc(var(--sui-type-base) * 0.6);
-    background: var(--track-color);
-    color: var(--sui-navy);
+    background: var(--brutal-ink);
+    color: var(--brutal-paper);
     transition:
       background-color 0.25s ease,
       transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -1602,7 +1497,8 @@
   .sui-track-card h3 {
     margin: 0;
     padding: 0 calc(var(--sui-type-base) * 0.75);
-    font-size: calc(var(--sui-type-base) * 1.875);
+    font-size: calc(var(--sui-type-base) * 1.5);
+    text-wrap: balance;
     font-weight: 400;
     letter-spacing: -0.05em;
     line-height: 1;
@@ -1610,7 +1506,7 @@
 
   .sui-track-card__visual {
     display: flex;
-    height: calc(var(--sui-type-base) * 12.5);
+    height: calc(var(--sui-type-base) * 11);
     align-items: center;
     justify-content: center;
     position: relative;
@@ -1623,12 +1519,12 @@
    * weight matches while keeping the icon fully visible.
    */
   .sui-track-card__art {
-    width: calc(var(--sui-type-base) * 9);
-    height: calc(var(--sui-type-base) * 9);
+    width: calc(var(--sui-type-base) * 7.5);
+    height: calc(var(--sui-type-base) * 7.5);
     display: block;
     color: var(--sui-navy);
     /* Same hard offset shadow the illustrated assets carried. */
-    filter: drop-shadow(0.3rem 0.5rem 0 rgb(0 15 29 / 0.28));
+    filter: drop-shadow(0.3rem 0.5rem 0 var(--brutal-ink));
     transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
@@ -1639,20 +1535,21 @@
 
   .sui-track-card__body {
     display: flex;
-    min-height: calc(var(--sui-type-base) * 8);
+    min-height: calc(var(--sui-type-base) * 7.5);
     flex: 1;
     flex-direction: column;
     justify-content: flex-start;
     gap: calc(var(--sui-type-base) * 0.375);
-    padding: calc(var(--sui-type-base) * 0.875);
-    border: 1px solid var(--sui-grid-line);
+    padding: calc(var(--sui-type-base) * 1);
+    border: 3px solid var(--brutal-ink);
     border-top: 0;
     background: var(--sui-light);
   }
 
   .sui-track-card__body p {
     margin: 0;
-    font-size: calc(var(--sui-type-base) * 1.125);
+    font-size: calc(var(--sui-type-base) * 1.0625);
+    line-height: 1.4;
     font-weight: 500;
     letter-spacing: -0.05em;
     line-height: 1.2;
@@ -1663,7 +1560,7 @@
     flex-wrap: wrap;
     gap: 0.4rem 1.1rem;
     margin-top: auto;
-    color: rgb(0 15 29 / 0.58);
+    color: rgb(var(--brutal-ink-rgb) / 0.58);
     font-size: calc(var(--sui-type-base) * 0.875);
     font-weight: 500;
     letter-spacing: -0.035em;
@@ -1681,47 +1578,30 @@
   }
 
   .sui-track-card--green {
-    --track-color: #55db9c;
+    --track-color: var(--brutal-paper-deep);
   }
 
   .sui-track-card--blue {
-    --track-color: #00bfff;
+    --track-color: var(--brutal-paper-deep);
   }
 
   .sui-track-card--purple {
-    --track-color: #7a69fa;
+    --track-color: var(--brutal-paper-deep);
   }
 
   .sui-track-card--orange {
-    --track-color: #ff7a00;
-  }
-
-  /*
-   * With an odd number of cards the last one would leave a gap beside it, so it
-   * spans the full row instead. :last-child:nth-child(odd) only matches when the
-   * count is actually odd, so an even grid is untouched.
-   */
-  .sui-track-card:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+    --track-color: var(--brutal-paper-deep);
   }
 
   @media (max-width: 720px) {
-    .sui-tracks-section {
-      padding: 5rem 1rem 5.5rem;
-    }
-
     .sui-tracks-grid {
-      grid-template-columns: minmax(0, 1fr);
+      /* Narrower cards so a second one always peeks in as a scroll affordance. */
+      grid-auto-columns: 78vw;
     }
   }
 
   .sui-prizes-section {
-    --sui-light: #f7f7f7;
-    --sui-navy: #000f1d;
-    --sui-cream: #f2eee4;
-    --sui-lavender: #e7d3ff;
-    --sui-grid-line: #b9bdc2;
-    padding: calc(var(--sui-type-base) * 10) clamp(1.25rem, 2.8vw, 2.5rem);
+    padding-inline: clamp(1.25rem, 2.8vw, 2.5rem);
     position: relative;
     overflow: clip;
     border-top: 2px solid var(--sui-navy);
@@ -1741,7 +1621,7 @@
     grid-template-columns: minmax(0, 1.15fr) minmax(19rem, 0.85fr);
     gap: clamp(2rem, 4vw, 4rem);
     align-items: end;
-    margin-bottom: calc(var(--sui-type-base) * 4);
+    margin-bottom: calc(var(--sui-type-base) * 2);
     border-bottom: 2px solid var(--sui-navy);
     padding-bottom: calc(var(--sui-type-base) * 1.25);
   }
@@ -1767,7 +1647,7 @@
   .sui-prize-subhead p,
   .sui-prize-subhead a {
     margin: calc(var(--sui-type-base) * 0.5) 0 0;
-    color: rgb(0 15 29 / 0.58);
+    color: rgb(var(--brutal-ink-rgb) / 0.58);
     font-size: calc(var(--sui-type-base) * 1.125);
     font-weight: 500;
     letter-spacing: -0.045em;
@@ -1827,8 +1707,8 @@
 
   .sui-pricing-card--featured {
     background:
-      linear-gradient(to right, rgb(0 15 29 / 0.035) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(0 15 29 / 0.035) 1px, transparent 1px),
+      linear-gradient(to right, rgb(var(--brutal-ink-rgb) / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--brutal-ink-rgb) / 0.035) 1px, transparent 1px),
       var(--sui-light);
     background-size: 2.8rem 2.8rem;
   }
@@ -1841,13 +1721,13 @@
      */
     --plan-swatch: calc(var(--sui-type-base) * 4.5);
     --plan-gutter: calc(var(--sui-type-base) * 1.25);
-    min-height: calc(var(--sui-type-base) * 12);
+    min-height: calc(var(--sui-type-base) * 9.5);
     position: relative;
     overflow: hidden;
     border-bottom: 2px solid var(--sui-navy);
     background:
-      linear-gradient(to right, rgb(0 15 29 / 0.08) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(0 15 29 / 0.08) 1px, transparent 1px),
+      linear-gradient(to right, rgb(var(--brutal-ink-rgb) / 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--brutal-ink-rgb) / 0.08) 1px, transparent 1px),
       var(--sui-cream);
     background-size: var(--cell, 1.6875em) var(--cell, 1.6875em);
     padding:
@@ -1925,21 +1805,25 @@
     margin: calc(var(--sui-type-base) * 0.6) 0 0;
     position: relative;
     z-index: 2;
-    color: rgb(0 15 29 / 0.72);
+    color: rgb(var(--brutal-ink-rgb) / 0.72);
     font-size: calc(var(--sui-type-base) * 1);
     font-weight: 500;
     letter-spacing: -0.04em;
     line-height: 1.2;
   }
 
+  /*
+   * "Most popular". One of the few places the accent is spent — a lime fill
+   * behind ink text, framed by the same 2px ink border every card carries.
+   */
   .sui-pricing-card__badge {
     z-index: 4;
     position: absolute;
     top: calc(var(--sui-type-base) * 0.5);
     right: calc(var(--sui-type-base) * 0.6);
-    border: 2px solid var(--sui-navy);
-    background: var(--sui-navy);
-    color: var(--sui-light);
+    border: 2px solid var(--brutal-ink);
+    background: var(--brutal-lime);
+    color: var(--brutal-ink);
     padding: 0.35em 0.5em;
     font-size: calc(var(--sui-type-base) * 0.75);
     font-weight: 500;
@@ -1967,7 +1851,7 @@
 
   .sui-pricing-card__price small {
     margin-bottom: 0.35rem;
-    color: rgb(0 15 29 / 0.55);
+    color: rgb(var(--brutal-ink-rgb) / 0.62);
     font-size: 0.95rem;
     font-weight: 500;
     letter-spacing: -0.035em;
@@ -1978,7 +1862,7 @@
     gap: 0.85rem;
     flex: 1;
     margin: 0;
-    padding: 1.35rem clamp(1.25rem, 2vw, 2rem);
+    padding: 1.05rem clamp(1.25rem, 2vw, 2rem);
     list-style: none;
   }
 
@@ -1987,7 +1871,7 @@
     grid-template-columns: 1rem minmax(0, 1fr);
     gap: 0.65rem;
     align-items: start;
-    color: rgb(0 15 29 / 0.78);
+    color: rgb(var(--brutal-ink-rgb) / 0.78);
     font-size: calc(var(--sui-type-base) * 1);
     font-weight: 500;
     letter-spacing: -0.04em;
@@ -2059,7 +1943,7 @@
     position: relative;
     overflow: hidden;
     background:
-      linear-gradient(to right, rgb(0 15 29 / 0.04), transparent 1px),
+      linear-gradient(to right, rgb(var(--brutal-ink-rgb) / 0.04), transparent 1px),
       var(--sui-cream);
   }
 
@@ -2069,8 +1953,8 @@
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(to right, rgb(0 15 29 / 0.08) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(0 15 29 / 0.08) 1px, transparent 1px);
+      linear-gradient(to right, rgb(var(--brutal-ink-rgb) / 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--brutal-ink-rgb) / 0.08) 1px, transparent 1px);
     background-size: 3.2rem 3.2rem;
     opacity: 0.32;
   }
@@ -2088,9 +1972,9 @@
     border-right: 2px solid var(--sui-navy);
     border-bottom: 2px solid var(--sui-navy);
     background-image:
-      linear-gradient(to right, rgb(0 15 29 / 0.26) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(0 15 29 / 0.26) 1px, transparent 1px);
-    background-color: var(--sui-lavender);
+      linear-gradient(to right, rgb(var(--brutal-ink-rgb) / 0.26) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--brutal-ink-rgb) / 0.26) 1px, transparent 1px);
+    background-color: var(--brutal-paper-deep);
     background-size: 0.78rem 0.78rem;
     color: var(--sui-navy);
     font-size: calc(var(--sui-type-base) * 0.875);
@@ -2101,8 +1985,8 @@
     display: grid;
     place-items: center;
     align-self: stretch;
-    background: #55db9c;
-    color: var(--sui-navy);
+    background: var(--brutal-ink);
+    color: var(--brutal-paper);
     font-family: "TWK Everett Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 1.4rem;
   }
@@ -2112,7 +1996,7 @@
     align-items: center;
     height: 100%;
     padding: 0 0.55rem;
-    background: var(--prize-color, var(--pool-color, var(--award-color, #ffd731)));
+    background: var(--prize-color, var(--pool-color, var(--award-color, var(--brutal-paper-deep))));
     font-size: 1rem;
     font-weight: 500;
     letter-spacing: -0.045em;
@@ -2123,7 +2007,7 @@
     display: grid;
     place-items: center;
     align-self: stretch;
-    background: #ff7a00;
+    background: var(--brutal-paper-deep);
     font-family: "TWK Everett Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 1.1rem;
   }
@@ -2145,7 +2029,7 @@
     inset: 0;
     margin: auto;
     object-fit: contain;
-    filter: drop-shadow(0.32rem 0.58rem 0 #000);
+    filter: drop-shadow(0.32rem 0.58rem 0 var(--brutal-ink));
     transform:
       translateY(calc(var(--image-index, 0) * -0.16rem))
       rotate(calc((var(--image-index, 0) - 1) * 5deg));
@@ -2159,7 +2043,7 @@
       translateY(calc(0.45rem + var(--image-index, 0) * -0.09rem))
       rotate(calc((var(--image-index, 0) - 1) * 3deg))
       scale(0.98);
-    filter: drop-shadow(0.18rem 0.34rem 0 #000);
+    filter: drop-shadow(0.18rem 0.34rem 0 var(--brutal-ink));
   }
 
   .sui-prize-card__amount,
@@ -2220,7 +2104,7 @@
     right: 7%;
     bottom: 1.2rem;
     object-fit: contain;
-    filter: drop-shadow(0.32rem 0.62rem 0 #000);
+    filter: drop-shadow(0.32rem 0.62rem 0 var(--brutal-ink));
     transition:
       transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
       filter 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -2228,7 +2112,7 @@
 
   .sui-pool-card:hover .sui-pool-card__visual img {
     transform: translateY(0.42rem) rotate(-4deg) scale(0.98);
-    filter: drop-shadow(0.18rem 0.34rem 0 #000);
+    filter: drop-shadow(0.18rem 0.34rem 0 var(--brutal-ink));
   }
 
   .sui-awards-grid {
@@ -2246,8 +2130,8 @@
     overflow: hidden;
     border: 2px solid var(--sui-navy);
     background:
-      linear-gradient(to right, rgb(0 15 29 / 0.08) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(0 15 29 / 0.08) 1px, transparent 1px),
+      linear-gradient(to right, rgb(var(--brutal-ink-rgb) / 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--brutal-ink-rgb) / 0.08) 1px, transparent 1px),
       var(--sui-cream);
     background-size: var(--cell, 1.6875em) var(--cell, 1.6875em);
     padding:
@@ -2315,7 +2199,7 @@
 
   .sui-award-card p {
     margin: calc(var(--sui-type-base) * 0.55) 0 0;
-    color: rgb(0 15 29 / 0.72);
+    color: rgb(var(--brutal-ink-rgb) / 0.72);
     font-size: calc(var(--sui-type-base) * 1);
     font-weight: 500;
     letter-spacing: -0.04em;
@@ -2437,157 +2321,9 @@
     }
   }
 
-  .sui-sponsors-section {
-    --sui-light: #f7f7f7;
-    --sui-navy: #000f1d;
-    --sui-muted-line: #30404d;
-    padding:
-      calc(var(--sui-type-base) * 9)
-      clamp(1.25rem, 2.8vw, 2.5rem)
-      calc(var(--sui-type-base) * 6);
-    scroll-margin-top: 4.75rem;
-    position: relative;
-    overflow: clip;
-    border-top: 2px solid var(--sui-muted-line);
-    background: var(--sui-navy);
-    color: var(--sui-light);
-    font-family: "TWK Everett", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  }
-
-  .sui-sponsors-inner {
-    width: 100%;
-    max-width: calc(var(--sui-type-base) * 72.75);
-    margin: 0 auto;
-  }
-
-  /* 4em, matching every other section heading on the page. */
-  .sui-sponsors-heading {
-    margin: 0 0 calc(var(--sui-type-base) * 3);
-    font-size: calc(var(--sui-type-base) * 4);
-    font-weight: 500;
-    letter-spacing: -0.05em;
-    line-height: 1;
-  }
-
-  .sui-sponsors-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    border: 1px solid var(--sui-muted-line);
-  }
-
-  .sui-sponsor-card {
-    --sponsor-accent: #4da2ff;
-    min-height: calc(var(--sui-type-base) * 13);
-    display: grid;
-    place-items: center;
-    position: relative;
-    overflow: hidden;
-    border-right: 1px solid var(--sui-muted-line);
-    background:
-      linear-gradient(to right, rgb(247 247 247 / 0.035) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(247 247 247 / 0.035) 1px, transparent 1px),
-      var(--sui-navy);
-    background-size: var(--cell, 1.6875em) var(--cell, 1.6875em);
-    color: var(--sui-light);
-    text-decoration: none;
-    transition:
-      background-color 0.28s ease,
-      transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .sui-sponsor-card:last-child {
-    border-right: 0;
-  }
-
-  /* Accent tint on hover, kept subtle so the mark stays legible over it. */
-  .sui-sponsor-card:hover,
-  .sui-sponsor-card:focus-visible {
-    background-color: color-mix(in srgb, var(--sponsor-accent) 16%, var(--sui-navy));
-  }
-
-  .sui-sponsor-card__label {
-    position: absolute;
-    top: calc(var(--sui-type-base) * 0.9);
-    left: calc(var(--sui-type-base) * 0.9);
-    color: rgb(247 247 247 / 0.5);
-    font-family: "TWK Everett Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: calc(var(--sui-type-base) * 0.8125);
-    line-height: 1;
-    letter-spacing: 0.02em;
-    transition: color 0.28s ease;
-  }
-
-  .sui-sponsor-card:hover .sui-sponsor-card__label,
-  .sui-sponsor-card:focus-visible .sui-sponsor-card__label {
-    color: var(--sui-light);
-  }
-
-  /*
-   * Shown as supplied. The previous rule forced `brightness(0) invert(1)` to
-   * normalise third-party marks to white — these are brand-coloured artwork
-   * built for a dark surface, so that would erase the identity.
-   */
-  .sui-sponsor-logo {
-    display: block;
-    /*
-     * Explicit width, not just a max: the supplied files are small (the Nawaqis
-     * lockup is 148x40), and max-width alone only ever shrinks, so each mark
-     * would render at its own natural size and the row would look mismatched.
-     * Widths below are set per brand to balance them optically, since the three
-     * lockups run from 2.0 to 3.7 in aspect ratio.
-     */
-    width: calc(var(--sui-type-base) * 12);
-    max-width: 62%;
-    height: auto;
-    object-fit: contain;
-    transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .sui-sponsor-card:hover .sui-sponsor-logo,
-  .sui-sponsor-card:focus-visible .sui-sponsor-logo {
-    transform: translateY(0.18rem) scale(0.98);
-  }
-
-  /* Per-mark optical sizing: the three lockups have very different aspects. */
-  .sui-sponsor-logo--alyi {
-    width: calc(var(--sui-type-base) * 10.5);
-  }
-
-  .sui-sponsor-logo--success {
-    width: calc(var(--sui-type-base) * 12.5);
-  }
-
-  .sui-sponsor-logo--nawaqis {
-    width: calc(var(--sui-type-base) * 14.5);
-  }
-
-  @media (max-width: 720px) {
-    .sui-sponsors-section {
-      padding: 5.5rem 1rem 4rem;
-    }
-
-    .sui-sponsors-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .sui-sponsor-card {
-      border-right: 0;
-      border-bottom: 1px solid var(--sui-muted-line);
-    }
-
-    .sui-sponsor-card:last-child {
-      border-bottom: 0;
-    }
-  }
-
   .sui-events-section {
-    --sui-light: #f7f7f7;
-    --sui-navy: #000f1d;
-    --sui-blue: #4da2ff;
-    min-height: 600px;
-    display: grid;
-    place-items: center;
-    padding: 144px clamp(1.25rem, 20px, 2.5rem) 95px;
+    justify-items: center;
+    padding-inline: clamp(1.25rem, 20px, 2.5rem);
     position: relative;
     overflow: clip;
     border-top: 2px solid var(--sui-navy);
@@ -2602,8 +2338,8 @@
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(to right, rgb(77 162 255 / 0.9) 2px, transparent 2px),
-      linear-gradient(to bottom, rgb(77 162 255 / 0.9) 2px, transparent 2px);
+      linear-gradient(to right, var(--brutal-gray-200) 2px, transparent 2px),
+      linear-gradient(to bottom, var(--brutal-gray-200) 2px, transparent 2px);
     background-size: 64px 64px;
     background-position: 0 0;
     pointer-events: none;
@@ -2664,6 +2400,10 @@
 
   .sui-events-button {
     display: flex;
+    /* Now a <button>: clear the UA font and box defaults. */
+    appearance: none;
+    font-family: inherit;
+    cursor: pointer;
     width: calc(var(--sui-type-base) * 23.75);
     height: calc(var(--sui-type-base) * 4);
     align-items: stretch;
@@ -2671,7 +2411,7 @@
     color: var(--sui-light);
     padding: 2px;
     border: 2px solid var(--sui-navy);
-    box-shadow: 0 0.35rem 0 #000;
+    box-shadow: 0 0.35rem 0 var(--brutal-ink);
     text-decoration: none;
     overflow: hidden;
     transition:
@@ -2684,7 +2424,7 @@
   .sui-events-button:hover,
   .sui-events-button:focus-visible {
     transform: translateY(0.22rem);
-    box-shadow: 0 0.14rem 0 #000;
+    box-shadow: 0 0.14rem 0 var(--brutal-ink);
     background: var(--sui-light);
     color: var(--sui-navy);
   }
@@ -2706,7 +2446,7 @@
     display: grid;
     place-items: center;
     border-left: 2px solid var(--sui-navy);
-    background: var(--sui-blue);
+    background: var(--brutal-lime);
     color: var(--sui-navy);
     transition:
       background-color 0.25s ease,
@@ -2720,7 +2460,8 @@
 
   .sui-events-button:hover .sui-events-button__icon,
   .sui-events-button:focus-visible .sui-events-button__icon {
-    background: #ffd731;
+    background: var(--brutal-ink);
+    color: var(--brutal-paper);
     transform: translate(0.18rem, -0.18rem);
   }
 
@@ -2742,19 +2483,11 @@
    * keeps the heading clear of the fixed top bar on an anchor jump.
    */
   .sui-demo-section {
-    --sui-light: #f7f7f7;
-    --sui-navy: #000f1d;
-    --sui-blue: #4da2ff;
-    --sui-line: rgb(0 15 29 / 0.14);
     --cell: calc(var(--sui-type-base) * 1.6875);
-    padding:
-      calc(var(--sui-type-base) * 9)
-      clamp(1.25rem, 20px, 2.5rem)
-      calc(var(--sui-type-base) * 6);
-    scroll-margin-top: 4.75rem;
+    padding-inline: clamp(1.25rem, 20px, 2.5rem);
     position: relative;
     overflow: clip;
-    border-top: 2px solid #30404d;
+    border-top: 2px solid var(--brutal-line-dark);
     background: var(--sui-navy);
     color: var(--sui-light);
     font-family: "TWK Everett", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -2765,8 +2498,8 @@
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(to right, rgb(92 115 132 / 0.16) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(92 115 132 / 0.16) 1px, transparent 1px);
+      linear-gradient(to right, rgb(var(--brutal-line-dark-rgb) / 0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--brutal-line-dark-rgb) / 0.16) 1px, transparent 1px);
     background-size: var(--cell) var(--cell);
     pointer-events: none;
   }
@@ -2792,11 +2525,11 @@
     grid-template-columns: auto auto auto;
     align-items: center;
     height: calc(var(--sui-type-base) * 1.625);
-    margin-bottom: calc(var(--sui-type-base) * 1.1);
-    border: 1px solid rgb(247 247 247 / 0.22);
+    margin-bottom: calc(var(--sui-type-base) * 0.55);
+    border: 2px solid rgb(var(--brutal-paper-rgb) / 0.3);
     border-radius: 999px;
     overflow: hidden;
-    color: rgb(247 247 247 / 0.72);
+    color: rgb(var(--brutal-paper-rgb) / 0.72);
     font-family: "TWK Everett Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: calc(var(--sui-type-base) * 0.8125);
     line-height: 1;
@@ -2811,11 +2544,11 @@
   }
 
   .sui-demo-eyebrow span:first-child {
-    background: var(--sui-blue);
+    background: var(--brutal-paper);
   }
 
   .sui-demo-eyebrow span:last-child {
-    background: #ffd731;
+    background: var(--brutal-gray-400);
   }
 
   .sui-demo-eyebrow strong {
@@ -2834,8 +2567,8 @@
 
   .sui-demo-head p {
     max-width: calc(var(--sui-type-base) * 34);
-    margin: calc(var(--sui-type-base) * 0.75) auto 0;
-    color: rgb(247 247 247 / 0.72);
+    margin: calc(var(--sui-type-base) * 0.5) auto 0;
+    color: rgb(var(--brutal-paper-rgb) / 0.72);
     font-size: calc(var(--sui-type-base) * 1.125);
     font-weight: 500;
     letter-spacing: -0.02em;
@@ -2846,12 +2579,14 @@
   .sui-demo-card {
     width: 100%;
     max-width: calc(var(--sui-type-base) * 46);
-    margin: calc(var(--sui-type-base) * 3) auto 0;
+    margin: calc(var(--sui-type-base) * 1.5) auto 0;
     border: 2px solid var(--sui-navy);
     border-radius: 1rem;
     background: var(--sui-light);
     color: var(--sui-navy);
-    box-shadow: 0 0.5rem 0 var(--sui-blue);
+    /* Neutral, not ink: this card sits on the ink ground, where an ink
+       offset would be invisible. */
+    box-shadow: 0 0.5rem 0 var(--brutal-gray-600);
   }
 
   .sui-demo-card__head {
@@ -2861,13 +2596,13 @@
     gap: calc(var(--sui-type-base) * 1);
     border-bottom: 2px solid var(--sui-navy);
     background:
-      linear-gradient(to right, rgb(0 15 29 / 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(0 15 29 / 0.05) 1px, transparent 1px),
-      #f0ece2;
+      linear-gradient(to right, rgb(var(--brutal-ink-rgb) / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--brutal-ink-rgb) / 0.05) 1px, transparent 1px),
+      var(--brutal-paper-deep);
     background-size: var(--cell) var(--cell);
     /* Inner radius = card radius minus its 2px border. */
     border-radius: 0.875rem 0.875rem 0 0;
-    padding: calc(var(--sui-type-base) * 1) calc(var(--sui-type-base) * 1.25);
+    padding: calc(var(--sui-type-base) * 0.7) calc(var(--sui-type-base) * 1.1);
   }
 
   .sui-demo-card__title {
@@ -2886,8 +2621,8 @@
     width: calc(var(--sui-type-base) * 1.875);
     height: calc(var(--sui-type-base) * 1.875);
     border-radius: 0.5rem;
-    background: var(--sui-blue);
-    color: var(--sui-navy);
+    background: var(--brutal-ink);
+    color: var(--brutal-paper);
   }
 
   .sui-demo-card__icon svg {
@@ -2902,7 +2637,7 @@
     padding: 2px;
     border: 2px solid var(--sui-navy);
     border-radius: 999px;
-    background: rgb(0 15 29 / 0.12);
+    background: rgb(var(--brutal-ink-rgb) / 0.12);
     cursor: pointer;
     transition: background-color 0.22s ease;
   }
@@ -2917,7 +2652,7 @@
   }
 
   .sui-demo-switch[data-on] {
-    background: var(--sui-blue);
+    background: var(--brutal-lime);
   }
 
   .sui-demo-switch[data-on] span {
@@ -2927,8 +2662,8 @@
   .sui-demo-form {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: calc(var(--sui-type-base) * 1.05);
-    padding: calc(var(--sui-type-base) * 1.35);
+    gap: calc(var(--sui-type-base) * 0.7);
+    padding: calc(var(--sui-type-base) * 1);
     text-align: left;
   }
 
@@ -2936,7 +2671,7 @@
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: calc(var(--sui-type-base) * 0.45);
+    gap: calc(var(--sui-type-base) * 0.3);
   }
 
   .sui-demo-field--full {
@@ -2956,11 +2691,11 @@
   .sui-demo-field label svg {
     width: calc(var(--sui-type-base) * 1);
     height: calc(var(--sui-type-base) * 1);
-    color: rgb(0 15 29 / 0.55);
+    color: rgb(var(--brutal-ink-rgb) / 0.55);
   }
 
   .sui-demo-optional {
-    color: rgb(0 15 29 / 0.45);
+    color: rgb(var(--brutal-ink-rgb) / 0.62);
     font-weight: 400;
   }
 
@@ -2969,10 +2704,10 @@
   .sui-demo-field textarea {
     width: 100%;
     min-width: 0;
-    padding: calc(var(--sui-type-base) * 0.6) calc(var(--sui-type-base) * 0.75);
-    border: 1px solid var(--sui-line);
+    padding: calc(var(--sui-type-base) * 0.42) calc(var(--sui-type-base) * 0.7);
+    border: 2px solid var(--brutal-ink);
     border-radius: 0.625rem;
-    background: rgb(0 15 29 / 0.04);
+    background: rgb(var(--brutal-ink-rgb) / 0.04);
     color: var(--sui-navy);
     font-family: inherit;
     font-size: calc(var(--sui-type-base) * 1);
@@ -2986,27 +2721,27 @@
 
   .sui-demo-field textarea {
     resize: vertical;
-    min-height: calc(var(--sui-type-base) * 5.5);
+    min-height: calc(var(--sui-type-base) * 3.6);
   }
 
   .sui-demo-field input::placeholder,
   .sui-demo-field textarea::placeholder {
-    color: rgb(0 15 29 / 0.4);
+    color: rgb(var(--brutal-ink-rgb) / 0.4);
   }
 
   .sui-demo-field input:hover,
   .sui-demo-field select:hover,
   .sui-demo-field textarea:hover {
-    border-color: rgb(0 15 29 / 0.28);
+    border-color: rgb(var(--brutal-ink-rgb) / 0.28);
   }
 
   .sui-demo-field input:focus-visible,
   .sui-demo-field select:focus-visible,
   .sui-demo-field textarea:focus-visible {
     outline: 0;
-    border-color: var(--sui-blue);
-    background: #fff;
-    box-shadow: 0 0 0 3px rgb(77 162 255 / 0.22);
+    border-color: var(--brutal-ink);
+    background: var(--brutal-paper);
+    box-shadow: 0 0 0 3px rgb(var(--brutal-ink-rgb) / 0.18);
   }
 
   .sui-demo-phone {
@@ -3026,9 +2761,9 @@
     flex-wrap: wrap;
     align-items: center;
     gap: calc(var(--sui-type-base) * 1);
-    border-top: 1px solid var(--sui-line);
+    border-top: 2px solid var(--brutal-ink);
     margin-top: calc(var(--sui-type-base) * 0.35);
-    padding-top: calc(var(--sui-type-base) * 1.1);
+    padding-top: calc(var(--sui-type-base) * 0.8);
   }
 
   /* Same slab button as View Projects / View Overflow Winners. */
@@ -3041,7 +2776,7 @@
     border-radius: 0.75rem;
     background: var(--sui-navy);
     color: var(--sui-light);
-    box-shadow: 0 0.35rem 0 #000;
+    box-shadow: 0 0.35rem 0 var(--brutal-ink);
     font-family: inherit;
     cursor: pointer;
     transition:
@@ -3054,7 +2789,7 @@
   .sui-demo-submit:hover,
   .sui-demo-submit:focus-visible {
     transform: translateY(0.22rem);
-    box-shadow: 0 0.14rem 0 #000;
+    box-shadow: 0 0.14rem 0 var(--brutal-ink);
     background: var(--sui-light);
     color: var(--sui-navy);
   }
@@ -3075,7 +2810,7 @@
     place-items: center;
     border-left: 2px solid var(--sui-navy);
     border-radius: 0 0.55rem 0.55rem 0;
-    background: var(--sui-blue);
+    background: var(--brutal-lime);
     color: var(--sui-navy);
     transition:
       background-color 0.25s ease,
@@ -3089,13 +2824,14 @@
 
   .sui-demo-submit:hover .sui-demo-submit__icon,
   .sui-demo-submit:focus-visible .sui-demo-submit__icon {
-    background: #ffd731;
+    background: var(--brutal-ink);
+    color: var(--brutal-paper);
     transform: translate(0.18rem, -0.18rem);
   }
 
   .sui-demo-status {
     margin: 0;
-    color: rgb(0 15 29 / 0.62);
+    color: rgb(var(--brutal-ink-rgb) / 0.62);
     font-size: calc(var(--sui-type-base) * 1);
     font-weight: 500;
     letter-spacing: -0.02em;
@@ -3130,14 +2866,8 @@
    * below, which is all this shell has to provide.
    */
   .sui-built-section {
-    --sui-light: #f7f7f7;
-    --sui-navy: #000f1d;
-    --sui-cream: #f2eee4;
-    --sui-lavender: #e7d3ff;
-    --sui-grid-line: #b9bdc2;
     --cell: calc(var(--sui-type-base) * 1.6875);
-    padding: calc(var(--sui-type-base) * 9) clamp(1.25rem, 2.8vw, 2.5rem);
-    scroll-margin-top: 4.75rem;
+    padding-inline: clamp(1.25rem, 2.8vw, 2.5rem);
     position: relative;
     overflow: clip;
     border-top: 2px solid var(--sui-navy);
@@ -3154,7 +2884,7 @@
 
   .sui-built-head {
     max-width: calc(var(--sui-type-base) * 46);
-    margin: 0 auto calc(var(--sui-type-base) * 3);
+    margin: 0 auto calc(var(--sui-type-base) * 1.75);
     text-align: center;
   }
 
@@ -3168,7 +2898,7 @@
 
   .sui-built-head p {
     margin: calc(var(--sui-type-base) * 1) 0 0;
-    color: rgb(0 15 29 / 0.66);
+    color: rgb(var(--brutal-ink-rgb) / 0.66);
     font-size: calc(var(--sui-type-base) * 1.125);
     font-weight: 500;
     letter-spacing: -0.02em;
@@ -3184,13 +2914,13 @@
 
   /* Taller than the pricing notes: these carry a number, a title and a paragraph. */
   .sui-built-card {
-    min-height: calc(var(--sui-type-base) * 13);
+    min-height: calc(var(--sui-type-base) * 10.5);
   }
 
   .sui-built-card__number {
     display: block;
     margin-bottom: calc(var(--sui-type-base) * 0.5);
-    color: rgb(0 15 29 / 0.42);
+    color: rgb(var(--brutal-ink-rgb) / 0.66);
     font-family: "TWK Everett Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: calc(var(--sui-type-base) * 0.875);
     letter-spacing: 0.04em;
@@ -3207,7 +2937,7 @@
 
   .sui-built-card p {
     margin: calc(var(--sui-type-base) * 0.55) 0 0;
-    color: rgb(0 15 29 / 0.72);
+    color: rgb(var(--brutal-ink-rgb) / 0.72);
     font-size: calc(var(--sui-type-base) * 1);
     font-weight: 500;
     letter-spacing: -0.02em;
@@ -3217,19 +2947,23 @@
   .sui-built-actions {
     display: flex;
     justify-content: center;
-    margin-top: calc(var(--sui-type-base) * 2.5);
+    margin-top: calc(var(--sui-type-base) * 1.5);
   }
 
   /* Same slab CTA as View Projects / Send Message. */
   .sui-built-cta {
     display: flex;
+    /* Now a <button>: clear the UA font and box defaults. */
+    appearance: none;
+    font-family: inherit;
+    cursor: pointer;
     height: calc(var(--sui-type-base) * 4);
     align-items: stretch;
     padding: 2px;
     border: 2px solid var(--sui-navy);
     background: var(--sui-navy);
     color: var(--sui-light);
-    box-shadow: 0 0.35rem 0 #000;
+    box-shadow: 0 0.35rem 0 var(--brutal-ink);
     text-decoration: none;
     transition:
       transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -3241,7 +2975,7 @@
   .sui-built-cta:hover,
   .sui-built-cta:focus-visible {
     transform: translateY(0.22rem);
-    box-shadow: 0 0.14rem 0 #000;
+    box-shadow: 0 0.14rem 0 var(--brutal-ink);
     background: var(--sui-light);
     color: var(--sui-navy);
   }
@@ -3261,7 +2995,7 @@
     display: grid;
     place-items: center;
     border-left: 2px solid var(--sui-navy);
-    background: var(--sui-blue, #4da2ff);
+    background: var(--brutal-lime);
     color: var(--sui-navy);
     transition:
       background-color 0.25s ease,
@@ -3275,7 +3009,8 @@
 
   .sui-built-cta:hover .sui-built-cta__icon,
   .sui-built-cta:focus-visible .sui-built-cta__icon {
-    background: #ffd731;
+    background: var(--brutal-ink);
+    color: var(--brutal-paper);
     transform: translate(0.18rem, -0.18rem);
   }
 
@@ -3306,18 +3041,11 @@
    * six-segment progress rail that tracks the auto-cycling active card.
    */
   .sui-how-section {
-    --sui-light: #f7f7f7;
-    --sui-navy: #000f1d;
-    --sui-blue: #4da2ff;
     --cell: calc(var(--sui-type-base) * 1.6875);
-    padding:
-      calc(var(--sui-type-base) * 9)
-      clamp(1.25rem, 20px, 2.5rem)
-      calc(var(--sui-type-base) * 6);
-    scroll-margin-top: 4.75rem;
+    padding-inline: clamp(1.25rem, 20px, 2.5rem);
     position: relative;
     overflow: clip;
-    border-top: 2px solid #30404d;
+    border-top: 2px solid var(--brutal-line-dark);
     background: var(--sui-navy);
     color: var(--sui-light);
     font-family: "TWK Everett", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -3328,8 +3056,8 @@
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(to right, rgb(92 115 132 / 0.16) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(92 115 132 / 0.16) 1px, transparent 1px);
+      linear-gradient(to right, rgb(var(--brutal-line-dark-rgb) / 0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--brutal-line-dark-rgb) / 0.16) 1px, transparent 1px);
     background-size: var(--cell) var(--cell);
     pointer-events: none;
   }
@@ -3353,7 +3081,7 @@
 
   /* Second half drops back so the sentence reads as two beats. */
   .sui-how-title__accent {
-    color: rgb(247 247 247 / 0.42);
+    color: rgb(var(--brutal-paper-rgb) / 0.42);
   }
 
   /* Six equal segments; filled up to and including the active step. */
@@ -3361,21 +3089,20 @@
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: calc(var(--sui-type-base) * 0.5);
-    margin: calc(var(--sui-type-base) * 2.5) 0 calc(var(--sui-type-base) * 2);
+    margin: calc(var(--sui-type-base) * 1.5) 0 calc(var(--sui-type-base) * 1.25);
   }
 
   .sui-how-progress span {
     height: calc(var(--sui-type-base) * 0.375);
     border-radius: 999px;
-    background: rgb(247 247 247 / 0.14);
+    background: rgb(var(--brutal-paper-rgb) / 0.14);
     transition:
       background-color 0.45s ease,
       box-shadow 0.45s ease;
   }
 
   .sui-how-progress span[data-on] {
-    background: var(--sui-blue);
-    box-shadow: 0 0 calc(var(--sui-type-base) * 0.75) rgb(77 162 255 / 0.55);
+    background: var(--brutal-lime);
   }
 
   .sui-how-grid {
@@ -3386,12 +3113,12 @@
 
   .sui-how-card {
     display: flex;
-    min-height: calc(var(--sui-type-base) * 15);
+    min-height: calc(var(--sui-type-base) * 11.5);
     flex-direction: column;
     position: relative;
-    border: 1px solid rgb(92 115 132 / 0.55);
-    background: rgb(247 247 247 / 0.02);
-    padding: calc(var(--sui-type-base) * 1.5);
+    border: 2px solid rgb(var(--brutal-paper-rgb) / 0.3);
+    background: rgb(var(--brutal-paper-rgb) / 0.02);
+    padding: calc(var(--sui-type-base) * 1.15);
     cursor: default;
     transition:
       border-color 0.4s ease,
@@ -3400,8 +3127,8 @@
   }
 
   .sui-how-card[data-active] {
-    border-color: var(--sui-blue);
-    background: rgb(77 162 255 / 0.06);
+    border-color: var(--brutal-lime);
+    background: rgb(var(--brutal-lime-rgb) / 0.07);
     transform: translateY(calc(var(--sui-type-base) * -0.25));
   }
 
@@ -3411,11 +3138,11 @@
     place-items: center;
     width: calc(var(--sui-type-base) * 3);
     height: calc(var(--sui-type-base) * 3);
-    margin-bottom: calc(var(--sui-type-base) * 1.25);
+    margin-bottom: calc(var(--sui-type-base) * 0.75);
     position: relative;
     border-radius: 999px;
-    background: rgb(247 247 247 / 0.08);
-    color: rgb(247 247 247 / 0.62);
+    background: rgb(var(--brutal-paper-rgb) / 0.08);
+    color: rgb(var(--brutal-paper-rgb) / 0.62);
     transition:
       background-color 0.4s ease,
       color 0.4s ease,
@@ -3430,17 +3157,15 @@
   }
 
   .sui-how-card[data-active] .sui-how-card__icon {
-    background: rgb(77 162 255 / 0.16);
-    color: var(--sui-blue);
-    box-shadow:
-      0 0 0 1px rgb(77 162 255 / 0.4),
-      0 0 calc(var(--sui-type-base) * 1.75) rgb(77 162 255 / 0.45);
+    background: rgb(var(--brutal-lime-rgb) / 0.16);
+    color: var(--brutal-lime);
+    box-shadow: 0 0 0 2px var(--brutal-lime);
   }
 
   .sui-how-card__step {
     display: block;
     margin-bottom: calc(var(--sui-type-base) * 0.4);
-    color: rgb(247 247 247 / 0.42);
+    color: rgb(var(--brutal-paper-rgb) / 0.6);
     font-family: "TWK Everett Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: calc(var(--sui-type-base) * 0.8125);
     letter-spacing: 0.08em;
@@ -3450,7 +3175,7 @@
   }
 
   .sui-how-card[data-active] .sui-how-card__step {
-    color: var(--sui-blue);
+    color: var(--brutal-lime);
   }
 
   .sui-how-card h3 {
@@ -3463,7 +3188,7 @@
 
   .sui-how-card p {
     margin: calc(var(--sui-type-base) * 0.65) 0 0;
-    color: rgb(247 247 247 / 0.66);
+    color: rgb(var(--brutal-paper-rgb) / 0.66);
     font-size: calc(var(--sui-type-base) * 1);
     font-weight: 400;
     letter-spacing: -0.02em;
@@ -3491,6 +3216,122 @@
   }
 
 
+  /*
+   * ==========================================================================
+   * Book a Demo dialog
+   * ==========================================================================
+   *
+   * The form used to be a full section; it is now a modal, so it needs its own
+   * shell. The card inside keeps every one of its existing classes, which is
+   * what preserves the visual continuity with the rest of the page.
+   */
+  .sui-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    /* Over the fixed top bar (50) and bottom nav (60). */
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: clamp(0.75rem, 3vw, 2rem);
+    background: rgb(var(--brutal-ink-rgb) / 0.62);
+    /*
+     * Scrolling lives on the backdrop rather than the dialog: on a short screen
+     * the dialog can be taller than the viewport, and a scroll container that
+     * is also the centred grid item cannot be scrolled up past its own top.
+     */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .sui-modal {
+    width: 100%;
+    max-width: calc(var(--sui-type-base) * 46);
+    /* `auto` rather than stretch, so a short dialog stays centred. */
+    margin: auto;
+    position: relative;
+    border: 3px solid var(--brutal-ink);
+    background: var(--brutal-paper);
+    box-shadow: 0 0.75rem 0 var(--brutal-ink);
+  }
+
+  .sui-modal__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 3px solid var(--brutal-ink);
+    background: var(--brutal-ink);
+    color: var(--brutal-paper);
+    padding: calc(var(--sui-type-base) * 0.6) calc(var(--sui-type-base) * 1);
+  }
+
+  .sui-modal__title {
+    margin: 0;
+    font-size: calc(var(--sui-type-base) * 1.25);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .sui-modal__close {
+    display: grid;
+    place-items: center;
+    width: calc(var(--sui-type-base) * 2.1);
+    height: calc(var(--sui-type-base) * 2.1);
+    flex: none;
+    padding: 0;
+    border: 2px solid var(--brutal-paper);
+    background: transparent;
+    color: var(--brutal-paper);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .sui-modal__close:hover,
+  .sui-modal__close:focus-visible {
+    background: var(--brutal-lime);
+    border-color: var(--brutal-lime);
+    color: var(--brutal-ink);
+  }
+
+  .sui-modal__close svg {
+    width: 58%;
+    height: 58%;
+  }
+
+  /*
+   * The card already carries the cream fill, the border and the shadow that
+   * made sense when it floated on a dark section. Inside the dialog the shell
+   * provides all three, so they come back off here rather than being drawn
+   * twice, one inside the other.
+   */
+  .sui-modal .sui-demo-card {
+    max-width: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .sui-modal .sui-demo-card__head {
+    border-radius: 0;
+  }
+
+  @media (max-width: 720px) {
+    .sui-modal-backdrop {
+      /* Full-bleed on a phone; the shell's own border is the only frame. */
+      padding: 0;
+    }
+
+    .sui-modal {
+      min-height: 100%;
+      border-width: 0 0 3px;
+      box-shadow: none;
+    }
+  }
+
   .sui-sr-only {
     width: 1px;
     height: 1px;
@@ -3512,13 +3353,10 @@
    * which would otherwise sit on top of the copyright line.
    */
   .sui-footer {
-    --sui-light: #f7f7f7;
-    --sui-navy: #000f1d;
-    --sui-blue: #4da2ff;
     --cell: calc(var(--sui-type-base) * 1.6875);
     position: relative;
     overflow: clip;
-    border-top: 2px solid #30404d;
+    border-top: 2px solid var(--brutal-line-dark);
     background: var(--sui-navy);
     color: var(--sui-light);
     padding:
@@ -3533,10 +3371,9 @@
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(to right, rgb(92 115 132 / 0.28) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(92 115 132 / 0.28) 1px, transparent 1px);
+      linear-gradient(to right, rgb(var(--brutal-line-dark-rgb) / 0.28) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--brutal-line-dark-rgb) / 0.28) 1px, transparent 1px);
     background-size: var(--cell) var(--cell);
-    mask-image: linear-gradient(to bottom, black, transparent 62%);
     pointer-events: none;
   }
 
@@ -3564,7 +3401,7 @@
   .sui-footer__tagline {
     max-width: calc(var(--sui-type-base) * 18);
     margin: calc(var(--sui-type-base) * 1) 0 0;
-    color: rgb(247 247 247 / 0.72);
+    color: rgb(var(--brutal-paper-rgb) / 0.72);
     font-size: calc(var(--sui-type-base) * 1.125);
     font-weight: 500;
     letter-spacing: -0.03em;
@@ -3577,7 +3414,7 @@
     width: calc(var(--sui-type-base) * 2.75);
     height: calc(var(--sui-type-base) * 2.75);
     margin-top: calc(var(--sui-type-base) * 1.5);
-    border: 2px solid rgb(247 247 247 / 0.28);
+    border: 2px solid rgb(var(--brutal-paper-rgb) / 0.28);
     color: var(--sui-light);
     transition:
       background-color 0.24s ease,
@@ -3594,14 +3431,14 @@
   .sui-footer__social:hover,
   .sui-footer__social:focus-visible {
     transform: translateY(-0.18rem);
-    border-color: var(--sui-blue);
-    background: var(--sui-blue);
+    border-color: var(--brutal-lime);
+    background: var(--brutal-lime);
     color: var(--sui-navy);
   }
 
   .sui-footer__col h3 {
     margin: 0 0 calc(var(--sui-type-base) * 1) 0;
-    color: rgb(247 247 247 / 0.5);
+    color: rgb(var(--brutal-paper-rgb) / 0.5);
     font-family: "TWK Everett Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: calc(var(--sui-type-base) * 0.75);
     font-weight: 400;
@@ -3623,7 +3460,7 @@
   }
 
   .sui-footer__col address {
-    color: rgb(247 247 247 / 0.72);
+    color: rgb(var(--brutal-paper-rgb) / 0.72);
   }
 
   .sui-footer__col li + li {
@@ -3631,7 +3468,7 @@
   }
 
   .sui-footer__col a {
-    color: rgb(247 247 247 / 0.72);
+    color: rgb(var(--brutal-paper-rgb) / 0.72);
     text-decoration: none;
     transition: color 0.2s ease;
   }
@@ -3650,13 +3487,13 @@
     align-items: center;
     justify-content: space-between;
     gap: calc(var(--sui-type-base) * 1);
-    border-top: 1px solid rgb(247 247 247 / 0.16);
+    border-top: 2px solid rgb(var(--brutal-paper-rgb) / 0.22);
     padding-top: calc(var(--sui-type-base) * 1.5);
   }
 
   .sui-footer__bottom p {
     margin: 0;
-    color: rgb(247 247 247 / 0.5);
+    color: rgb(var(--brutal-paper-rgb) / 0.5);
     font-size: calc(var(--sui-type-base) * 0.9375);
     font-weight: 500;
     letter-spacing: -0.02em;
@@ -3673,7 +3510,7 @@
 
   .sui-footer__bottom a:hover,
   .sui-footer__bottom a:focus-visible {
-    color: var(--sui-blue);
+    color: var(--brutal-lime);
   }
 
   @media (max-width: 1180px) {
@@ -3714,28 +3551,28 @@
     background-size: 28px 28px;
   }
 
-  /* Soft brand glow used behind hero / CTA sections */
+  /*
+   * Was a soft radial brand glow. Brutalist grounds are flat, so this is now
+   * a plain accent wash — kept as a class so the utility-styled components
+   * that reference it keep resolving.
+   */
   .bg-brand-glow {
-    background: radial-gradient(
-      60% 60% at 50% 0%,
-      hsl(var(--brand) / 0.18) 0%,
-      hsl(var(--brand) / 0.06) 35%,
-      transparent 72%
-    );
+    background: rgb(var(--brutal-lime-rgb) / 0.08);
   }
 
-  /* Thin gradient hairline used as a section divider */
+  /* Section divider. A solid rule now, not a fading gradient. */
   .hairline {
-    background: linear-gradient(to right, transparent, hsl(var(--border)), transparent);
+    background: hsl(var(--border));
   }
 
+  /* Was a gradient text fill; a flat accent reads the same and stays on palette. */
   .text-gradient {
-    @apply bg-gradient-to-br from-white via-white to-brand bg-clip-text text-transparent;
+    @apply text-brand;
   }
 
-  /* Card surface shared by every card on the page */
+  /* Card surface shared by every card on the page. Flat fill, 2px edge. */
   .surface {
-    @apply rounded-2xl border border-border bg-card/60 backdrop-blur-sm;
+    @apply rounded-2xl border-2 border-border bg-card;
   }
 }
 

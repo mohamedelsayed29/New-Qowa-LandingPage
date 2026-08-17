@@ -13,13 +13,19 @@ const PEAK_ALPHA = 0.9;
 const DECAY = 0.982;
 const ALPHA_FLOOR = 0.004;
 
-const PALETTE = [
-  "77, 162, 255",
-  "85, 219, 156",
-  "255, 215, 49",
-  "0, 191, 255",
-  "233, 204, 255",
-];
+/**
+ * The trail used to cycle five hues. Under the brutalist palette it is a
+ * single accent, read from the `--brutal-lime-rgb` token so the canvas stays
+ * in step with the stylesheet rather than carrying its own copy of the colour.
+ * Falls back to the literal only if the token is somehow unavailable.
+ */
+function accentChannels() {
+  const token = getComputedStyle(document.documentElement)
+    .getPropertyValue("--brutal-lime-rgb")
+    .trim();
+  // The token is space-separated (`212 255 61`); canvas rgba() wants commas.
+  return token ? token.split(/\s+/).join(", ") : "212, 255, 61";
+}
 
 type Cell = { rgb: string; alpha: number };
 
@@ -41,7 +47,7 @@ export function EventsGrid() {
     let frame = 0;
     let lastCol = -1;
     let lastRow = -1;
-    let paintStep = 0;
+    const accent = accentChannels();
 
     const build = () => {
       const { width, height } = host.getBoundingClientRect();
@@ -56,8 +62,8 @@ export function EventsGrid() {
 
       cols = Math.ceil(width / CELL);
       rows = Math.ceil(height / CELL);
-      cells = Array.from({ length: cols * rows }, (_, index) => ({
-        rgb: PALETTE[index % PALETTE.length],
+      cells = Array.from({ length: cols * rows }, () => ({
+        rgb: accent,
         alpha: 0,
       }));
     };
@@ -88,9 +94,8 @@ export function EventsGrid() {
       const cell = cells[index];
       if (!cell) return;
 
-      cell.rgb = PALETTE[paintStep % PALETTE.length];
+      cell.rgb = accent;
       cell.alpha = Math.max(cell.alpha, PEAK_ALPHA);
-      paintStep++;
     };
 
     const lightPath = (fromCol: number, fromRow: number, toCol: number, toRow: number) => {

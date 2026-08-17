@@ -3,8 +3,9 @@ import type { CSSProperties, PointerEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { Logo } from "@/components/ui/Logo";
-import { HeroKey } from "./HeroKeys";
-import { HERO_KEYS } from "./heroKeyLayout";
+import { useBookDemo } from "./bookDemoStore";
+import { HeroTile } from "./HeroTiles";
+import { HERO_TILES } from "./heroTileLayout";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -25,11 +26,10 @@ const DAMPING = 0.12;
 const SETTLE_EPSILON = 0.0004;
 
 const NAV_ITEMS = [
-  { label: "Overview", id: "overview", accent: "#4da2ff" },
-  { label: "Why join us?", id: "why-join", accent: "#ffd731" },
-  { label: "What We Test", id: "tracks", accent: "#ff7a00" },
-  { label: "Pricing", id: "pricing", accent: "#ff6ada" },
-  { label: "Sponsors", id: "sponsors", accent: "#55db9c" },
+  { label: "Overview", id: "overview", accent: "var(--brutal-ink)" },
+  { label: "Why join us?", id: "why-join", accent: "var(--brutal-ink)" },
+  { label: "What We Test", id: "tracks", accent: "var(--brutal-ink)" },
+  { label: "Pricing", id: "pricing", accent: "var(--brutal-ink)" },
 ] as const;
 
 function DottedArrow({ className = "" }: { className?: string }) {
@@ -54,6 +54,7 @@ function DottedArrow({ className = "" }: { className?: string }) {
 
 export function Hero() {
   const prefersReduced = usePrefersReducedMotion();
+  const bookDemo = useBookDemo();
   const artRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<number>();
   const pointerRef = useRef({ x: 0, y: 0 });
@@ -259,22 +260,8 @@ export function Hero() {
         >
           <div className="sui-grid-bg" />
           <div className="sui-artboard" ref={artRef}>
-            <div className="sui-code-card" data-depth="0.55">
-              <span />
-              <span />
-            </div>
-            <div className="sui-phone" data-depth="0.35" />
-            <div className="sui-speech" data-depth="0.65">
-              <span />
-              <span />
-              <span />
-            </div>
-            <div className="sui-pointer" data-depth="1.5" />
-            <div className="sui-pencil" data-depth="0.42" />
-            <div className="sui-stars" data-depth="0.3" />
-
-            {HERO_KEYS.map((def, index) => (
-              <HeroKey key={def.id} def={def} index={index} />
+            {HERO_TILES.map((def, index) => (
+              <HeroTile key={def.id} def={def} index={index} />
             ))}
           </div>
         </motion.div>
@@ -293,15 +280,18 @@ export function Hero() {
             href={`#${item.id}`}
             className={activeNav === item.id ? "is-active" : undefined}
             style={{ "--nav-accent": item.accent } as CSSProperties}
-            onClick={(event) => {
-              setActiveNav(item.id);
-
-              const target = document.getElementById(item.id);
-              if (!target) return;
-
-              event.preventDefault();
-              target.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
-            }}
+            /*
+             * Only the active-state update is ours; the jump itself is left to
+             * the browser's native anchor navigation.
+             *
+             * A scripted smooth scrollIntoView fights the page's mandatory
+             * scroll-snap — the snap engine re-targets mid-animation and can
+             * land several panels past the one that was clicked. The native
+             * anchor path cooperates with snap, and honours both
+             * `scroll-behavior: smooth` and the reduced-motion override that
+             * turns it off, so nothing is lost by dropping the handler.
+             */
+            onClick={() => setActiveNav(item.id)}
           >
             <span>{item.label}</span>
             {activeNav === item.id && (
@@ -309,13 +299,11 @@ export function Hero() {
             )}
           </a>
         ))}
-        <a
-          className="sui-bottom-nav__cta"
-          href="#book-demo"
-        >
+        {/* A button, not an anchor: there is no #book-demo section to link to. */}
+        <button type="button" className="sui-bottom-nav__cta" onClick={bookDemo.open}>
           <span>Book Demo</span>
           <DottedArrow />
-        </a>
+        </button>
       </motion.nav>
     </section>
   );

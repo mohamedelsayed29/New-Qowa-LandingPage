@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import type { MouseEvent } from "react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { useBookDemo } from "./bookDemoStore";
 import { EventsGrid } from "./EventsGrid";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -25,14 +26,9 @@ function DottedArrow({ className = "" }: { className?: string }) {
   );
 }
 
-/** Both CTAs point at sections further up this same page. */
-const ACTIONS = [
-  { label: "Book a Demo", target: "book-demo" },
-  { label: "Explore Our Services", target: "tracks" },
-] as const;
-
 export function EventsLegacy() {
   const prefersReduced = usePrefersReducedMotion();
+  const bookDemo = useBookDemo();
 
   /**
    * Same behaviour as the bottom nav: intercept the anchor so the jump is
@@ -76,19 +72,24 @@ export function EventsLegacy() {
         </motion.p>
 
         <motion.div {...reveal(0.18)} className="sui-events-actions">
-          {ACTIONS.map((action) => (
-            <a
-              key={action.target}
-              href={`#${action.target}`}
-              className="sui-events-button"
-              onClick={(event) => scrollToSection(event, action.target)}
-            >
-              <span>{action.label}</span>
-              <span className="sui-events-button__icon">
-                <DottedArrow />
-              </span>
-            </a>
-          ))}
+          {/* "Book a Demo" opens the dialog; the other still jumps to its section. */}
+          <button type="button" className="sui-events-button" onClick={bookDemo.open}>
+            <span>Book a Demo</span>
+            <span className="sui-events-button__icon">
+              <DottedArrow />
+            </span>
+          </button>
+
+          <a
+            href="#tracks"
+            className="sui-events-button"
+            onClick={(event) => scrollToSection(event, "tracks")}
+          >
+            <span>Explore Our Services</span>
+            <span className="sui-events-button__icon">
+              <DottedArrow />
+            </span>
+          </a>
         </motion.div>
       </div>
     </section>

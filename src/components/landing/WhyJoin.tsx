@@ -20,27 +20,27 @@ const STAGGER = 0.08;
 const REASONS = [
   {
     number: "01",
-    color: "#55db9c",
+    color: "var(--brutal-paper)",
     text: "Access certified security experts and AI-assisted testing",
   },
   {
     number: "02",
-    color: "#ff7a00",
+    color: "var(--brutal-paper)",
     text: "Get a full report with actionable remediation steps",
   },
   {
     number: "03",
-    color: "#7a69fa",
+    color: "var(--brutal-paper)",
     text: "Work with a team trusted across mobile, web, cloud, and infrastructure",
   },
   {
     number: "04",
-    color: "#e9ccff",
+    color: "var(--brutal-paper)",
     text: "Receive continuous support and re-testing after fixes",
   },
   {
     number: "05",
-    color: "#ffd731",
+    color: "var(--brutal-paper)",
     text: "Put your security posture in front of stakeholders with audit-ready documentation",
   },
 ] as const;

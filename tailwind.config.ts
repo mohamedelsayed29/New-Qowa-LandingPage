@@ -3,8 +3,11 @@ import animate from "tailwindcss-animate";
 
 /**
  * Qowa landing design tokens.
- * Colours mirror the Qowa app (`qowa-frontend`): a dark-first monochrome base
- * with the brand violet (#C59BFD ≈ hsl(266 96% 80%)) taken from the Qowa mark.
+ *
+ * Every colour name below resolves to an HSL channel triple defined in
+ * `src/index.css`, which is the single source of truth for the brutalist
+ * palette: near-black ink, warm cream paper, and one neon lime accent. Change
+ * a colour there and it moves everywhere — nothing is hardcoded in this file.
  */
 export default {
   darkMode: ["class"],
@@ -72,14 +75,17 @@ export default {
         "display-md": ["clamp(2.25rem, 4.6vw, 3.5rem)", { lineHeight: "1.04", letterSpacing: "-0.035em" }],
         "display-lg": ["clamp(2.5rem, 5vw, 4rem)", { lineHeight: "1.02", letterSpacing: "-0.04em" }],
       },
+      /*
+       * Hard offset shadows only: a brutalist surface is flat with a solid
+       * drop, never a soft blur, so every one of these has a 0 blur radius.
+       */
       boxShadow: {
-        card: "0 1px 0 0 hsl(0 0% 100% / 0.04) inset, 0 20px 50px -30px hsl(0 0% 0% / 0.9)",
-        glow: "0 0 60px -10px hsl(var(--brand) / 0.35)",
-        lift: "0 30px 70px -40px hsl(0 0% 0% / 1)",
+        card: "0 4px 0 0 var(--brutal-ink)",
+        glow: "0 0 0 2px var(--brutal-lime)",
+        lift: "0 8px 0 0 var(--brutal-ink)",
       },
       backgroundImage: {
-        "grid-fade":
-          "linear-gradient(to bottom, transparent, hsl(var(--background))), radial-gradient(hsl(var(--border)) 1px, transparent 1px)",
+        "grid-fade": "radial-gradient(hsl(var(--border)) 1px, transparent 1px)",
       },
       keyframes: {
         "fade-up": {
